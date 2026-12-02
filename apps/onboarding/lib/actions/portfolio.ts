@@ -60,6 +60,10 @@ const LOCATION_SELECT = {
       electricalType: true,
       plumbingType: true,
       hvacType: true,
+      roofCoveringYear: true,
+      electricalYear: true,
+      plumbingYear: true,
+      hvacYear: true,
       fireAlarmType: true,
       occupancyPercent: true,
       numUnits: true,
@@ -108,6 +112,10 @@ type RawLocation = {
     electricalType: string;
     plumbingType: string;
     hvacType: string;
+    roofCoveringYear: number | null;
+    electricalYear: number | null;
+    plumbingYear: number | null;
+    hvacYear: number | null;
     fireAlarmType: string;
     occupancyPercent: { toString(): string } | null;
     numUnits: number | null;
@@ -159,6 +167,10 @@ function serialize(loc: RawLocation): SerializedLocation {
       electricalType: b.electricalType,
       plumbingType: b.plumbingType,
       hvacType: b.hvacType,
+      roofCoveringYear: b.roofCoveringYear,
+      electricalYear: b.electricalYear,
+      plumbingYear: b.plumbingYear,
+      hvacYear: b.hvacYear,
       fireAlarmType: b.fireAlarmType,
       occupancyPercent: dec(b.occupancyPercent),
       numUnits: b.numUnits,

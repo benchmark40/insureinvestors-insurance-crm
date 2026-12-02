@@ -21,7 +21,6 @@ import {
   HVAC_OPTIONS,
   PLUMBING_OPTIONS,
   PROPERTY_TYPE_OPTIONS,
-  PROPERTY_USE_OPTIONS,
   ROOF_COVERING_OPTIONS,
   ROOF_TYPE_OPTIONS,
   TENANT_TYPE_OPTIONS,
@@ -47,6 +46,11 @@ export const UPDATED_RANGE = [
   "25+ Years Ago",
 ];
 export const YESNO = ["Yes", "No"];
+/** Actual years for "Year Updated" (newest first), stored as Int on the building. */
+export const YEAR_OPTIONS: string[] = Array.from(
+  { length: new Date().getFullYear() - 1950 + 1 },
+  (_, i) => String(new Date().getFullYear() - i),
+);
 
 export type FieldType =
   | "text"
@@ -96,7 +100,7 @@ export const SECTIONS: SectionDef[] = [
         title: "Classification",
         fields: [
           { k: "propType", label: "Property Type", type: "select", opts: PROPERTY_TYPE_OPTIONS },
-          { k: "propUse", label: "Property Use", type: "select", opts: PROPERTY_USE_OPTIONS },
+          { k: "propUse", label: "Property Use", type: "select", opts: TENANT_TYPE_OPTIONS },
           { k: "units", label: "Number of Units", type: "number" },
           { k: "stories", label: "Number of Stories", type: "number" },
         ],
@@ -131,8 +135,6 @@ export const SECTIONS: SectionDef[] = [
         fields: [
           { k: "yearBuilt", label: "Year Built", type: "number" },
           { k: "construction", label: "Construction Type", type: "select", opts: CONSTRUCTION_TYPE_OPTIONS },
-          { k: "roofShape", label: "Roof Type", type: "select", opts: ROOF_TYPE_OPTIONS },
-          { k: "roofMaterial", label: "Roof Covering", type: "select", opts: ROOF_COVERING_OPTIONS },
           { k: "bldgSqft", label: "Total Building SqFt", type: "number", suffix: "sq ft" },
           { k: "pool", label: "Swimming Pool", type: "select", opts: YESNO },
         ],
@@ -141,10 +143,13 @@ export const SECTIONS: SectionDef[] = [
         title: "Condition & systems",
         fields: [
           { k: "condition", label: "Condition of Property", type: "select", opts: CONDITION_OPTIONS },
-          { k: "roofUpdated", label: "Roof — last updated", type: "select", opts: UPDATED_RANGE, optional: true },
-          { k: "plumbing", label: "Plumbing Type", type: "select", opts: PLUMBING_OPTIONS, meta: { k: "plumbingUpdated", label: "Year Updated", opts: UPDATED_RANGE } },
-          { k: "wiring", label: "Electrical Wiring", type: "select", opts: ELECTRICAL_OPTIONS, meta: { k: "panel", label: "Panel Type", opts: ["Circuit Breakers", "Fuses", "Federal Pacific", "Zinsco"] } },
-          { k: "hvac", label: "HVAC Type", type: "select", opts: HVAC_OPTIONS, meta: { k: "hvacUpdated", label: "Year Updated", opts: UPDATED_RANGE } },
+          // Major systems share one pattern: the type, with the year it was last
+          // updated beside it (saved to the building's *Year columns).
+          { k: "roofShape", label: "Roof Shape", type: "select", opts: ROOF_TYPE_OPTIONS },
+          { k: "roofMaterial", label: "Roof Type", type: "select", opts: ROOF_COVERING_OPTIONS, meta: { k: "roofYear", label: "Year Updated", opts: YEAR_OPTIONS } },
+          { k: "plumbing", label: "Plumbing Type", type: "select", opts: PLUMBING_OPTIONS, meta: { k: "plumbingYear", label: "Year Updated", opts: YEAR_OPTIONS } },
+          { k: "wiring", label: "Electrical Type", type: "select", opts: ELECTRICAL_OPTIONS, meta: { k: "electricalYear", label: "Year Updated", opts: YEAR_OPTIONS } },
+          { k: "hvac", label: "HVAC Type", type: "select", opts: HVAC_OPTIONS, meta: { k: "hvacYear", label: "Year Updated", opts: YEAR_OPTIONS } },
           { k: "exterior", label: "Building Exterior", type: "select", opts: EXTERIOR_OPTIONS, meta: { k: "exteriorUpdated", label: "Year Updated", opts: UPDATED_RANGE } },
         ],
       },
@@ -168,7 +173,6 @@ export const SECTIONS: SectionDef[] = [
       {
         title: "Building usage",
         fields: [
-          { k: "tenantType", label: "Tenant Type", type: "select", opts: TENANT_TYPE_OPTIONS },
           { k: "buildingCondition", label: "Building Condition", type: "select", opts: CONDITION_OPTIONS, optional: true },
         ],
       },
