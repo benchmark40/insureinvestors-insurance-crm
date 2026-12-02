@@ -2,6 +2,11 @@ import { db } from "@insureinvestorsv2/db";
 
 import { requireAuth } from "@/lib/require-auth";
 
+/** Business name, else "First Last" for personal-lines customers. */
+function customerName(c: { businessName: string; firstName: string | null; lastName: string | null }): string {
+  return c.businessName || `${c.firstName ?? ""} ${c.lastName ?? ""}`.trim();
+}
+
 /** Submission KPI counts shown on the underwriting dashboard cards. Broker-scoped. */
 export async function getSubmissionStats() {
   const { customerWhere } = await requireAuth();
@@ -52,7 +57,7 @@ export async function listSubmissions() {
     id: s.id,
     uuid: s.uuid,
     status: s.status,
-    customer: s.customer.businessName || s.namedInsured || "—",
+    customer: customerName(s.customer) || s.namedInsured || "—",
     linesOfBusiness: (s.linesOfBusiness as string[]) ?? [],
     targetEffectiveDate: s.targetEffectiveDate?.toISOString().split("T")[0] ?? null,
     createdAt: s.createdAt.toISOString(),
@@ -86,7 +91,7 @@ export async function listPolicies() {
       id: p.id,
       uuid: p.uuid,
       policyNumber: p.policyNumber,
-      customer: p.customer.businessName || "—",
+      customer: customerName(p.customer) || "—",
       carrier: p.carrier.name,
       inceptionDate: p.inceptionDate.toISOString(),
       expirationDate: p.expirationDate.toISOString(),
@@ -116,7 +121,7 @@ export async function listQuotes() {
     receivedAt: q.receivedAt?.toISOString() ?? null,
     carrier: q.carrier.name,
     submissionUuid: q.submission.uuid,
-    customer: q.submission.customer.businessName || "—",
+    customer: customerName(q.submission.customer) || "—",
   }));
 }
 
