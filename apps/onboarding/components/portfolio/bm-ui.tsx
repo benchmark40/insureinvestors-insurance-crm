@@ -11,14 +11,27 @@
 import * as React from "react";
 
 /* ---- Brand logo ---------------------------------------------------------- */
+// The official horizontal lockup from the Benchmark Design System
+// (public/brand/benchmark-horizontal.png, navy-on-transparent). There is no
+// reversed horizontal version yet, so on navy surfaces (`light`) we fall back
+// to a type-only wordmark in the brand colors.
 export function Logo({ light = false }: { light?: boolean }) {
+  if (!light) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        className="bm-logo__img"
+        src="/brand/benchmark-horizontal.png"
+        alt="Benchmark Insurance Group"
+        width={1100}
+        height={300}
+      />
+    );
+  }
   return (
-    <div className={"bm-logo" + (light ? " bm-logo--light" : "")}>
-      <span className="bm-logo__tile">
-        <span className="bm-logo__sq" />
-      </span>
+    <div className="bm-logo bm-logo--light">
       <span className="bm-logo__word">
-        Bench<span className="bm-accent">mark</span>
+        Bench<span className="bm-logo__mark">mark</span>
       </span>
     </div>
   );

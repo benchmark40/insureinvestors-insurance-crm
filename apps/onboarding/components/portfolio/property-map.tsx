@@ -18,8 +18,8 @@ import { useEffect, useRef, useState } from "react";
 import { geocodeAddress } from "@/lib/actions/addresses";
 
 const PIN_HTML = `<svg width="40" height="56" viewBox="-20 -8 40 64" aria-hidden="true">
-  <path d="M0 56 C-18 32 -20 22 -20 12 A20 20 0 1 1 20 12 C20 22 18 32 0 56Z" fill="#e6266e"/>
-  <circle cx="0" cy="12" r="7" fill="#fff"/>
+  <path d="M0 56 C-18 32 -20 22 -20 12 A20 20 0 1 1 20 12 C20 22 18 32 0 56Z" fill="#07092d"/>
+  <circle cx="0" cy="12" r="7" fill="#19c19e"/>
 </svg>`;
 
 export function PropertyMap({

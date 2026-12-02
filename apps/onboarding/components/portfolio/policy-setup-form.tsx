@@ -32,11 +32,11 @@ const POLICY_TYPES = [
 function BldgArt() {
   return (
     <svg className="art" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <path d="M10 28 32 14 54 28" stroke="#06b6a8" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M10 28 32 14 54 28" stroke="#19c19e" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       <rect x="16" y="27" width="32" height="26" rx="2" stroke="#0a1730" strokeWidth="2.8" />
       <path d="M16 36h32M16 44.5h32" stroke="#0a1730" strokeWidth="1.6" opacity=".45" />
-      <rect x="21" y="30.5" width="6" height="2.6" rx=".6" fill="#06b6a8" />
-      <rect x="37" y="30.5" width="6" height="2.6" rx=".6" fill="#06b6a8" />
+      <rect x="21" y="30.5" width="6" height="2.6" rx=".6" fill="#19c19e" />
+      <rect x="37" y="30.5" width="6" height="2.6" rx=".6" fill="#19c19e" />
       <rect x="28.5" y="46" width="7" height="7" fill="#0a1730" />
     </svg>
   );

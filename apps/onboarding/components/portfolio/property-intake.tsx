@@ -548,8 +548,8 @@ function MapCard({ prop }: { prop: PortfolioProperty }) {
           width="120"
           height="78"
           rx="4"
-          fill="rgba(230,38,110,.13)"
-          stroke="#e6266e"
+          fill="rgba(7,9,45,.08)"
+          stroke="#07092d"
           strokeWidth="2"
         />
         <g fill="#cdd6e3">
@@ -561,7 +561,7 @@ function MapCard({ prop }: { prop: PortfolioProperty }) {
         <g className="mappin" transform="translate(356 96)">
           <path
             d="M0 56 C-18 32 -20 22 -20 12 A20 20 0 1 1 20 12 C20 22 18 32 0 56Z"
-            fill="#e6266e"
+            fill="#07092d"
           />
           <circle cx="0" cy="12" r="7" fill="#fff" />
         </g>
@@ -1034,15 +1034,15 @@ function QArt() {
     <svg className="qcard__art" viewBox="0 0 48 48" fill="none" aria-hidden="true">
       <path
         d="M7 21 24 9.5 41 21"
-        stroke="#06b6a8"
+        stroke="#19c19e"
         strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       <rect x="11.5" y="20.5" width="25" height="19.5" rx="1.5" stroke="#0a1730" strokeWidth="2.2" />
       <path d="M11.5 27h25M11.5 33.5h25" stroke="#0a1730" strokeWidth="1.4" opacity=".5" />
-      <rect x="16" y="23.5" width="4.5" height="2" rx=".5" fill="#06b6a8" />
-      <rect x="27.5" y="23.5" width="4.5" height="2" rx=".5" fill="#06b6a8" />
+      <rect x="16" y="23.5" width="4.5" height="2" rx=".5" fill="#19c19e" />
+      <rect x="27.5" y="23.5" width="4.5" height="2" rx=".5" fill="#19c19e" />
       <rect x="21" y="35" width="6" height="5" fill="#0a1730" />
     </svg>
   );
