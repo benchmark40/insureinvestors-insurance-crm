@@ -40,7 +40,7 @@ export default function PortalLoginPage() {
         );
         return;
       }
-      router.replace("/portal/submissions");
+      router.replace("/portal");
       router.refresh();
     });
   }

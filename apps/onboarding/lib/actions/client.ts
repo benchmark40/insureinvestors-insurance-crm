@@ -35,7 +35,7 @@ export async function linkClientToSubmission(uuid: string): Promise<void> {
     }),
   ]);
 
-  revalidatePath("/portal/submissions");
+  revalidatePath("/portal");
 }
 
 /**
@@ -120,4 +120,174 @@ export async function getMySubmissions() {
       },
     },
   });
+}
+
+/* ---------------------------------------------------------------------------
+ * Customer dashboard
+ * ------------------------------------------------------------------------- */
+
+export type DashboardSubmission = {
+  uuid: string;
+  ref: string;
+  namedInsured: string;
+  lines: string[];
+  properties: number;
+  effectiveDate: string | null;
+  createdAt: string;
+  status: string;
+};
+
+export type DashboardProposal = {
+  token: string;
+  ref: string;
+  namedInsured: string;
+  carriers: string[];
+  effectiveDate: string | null;
+  createdAt: string;
+  totalPremium: number;
+  status: string;
+};
+
+export type DashboardPolicy = {
+  uuid: string;
+  policyNumber: string;
+  carrier: string;
+  lines: string[];
+  inceptionDate: string;
+  expirationDate: string;
+  status: "active" | "upcoming" | "expired";
+};
+
+export type CustomerDashboard = {
+  email: string;
+  submissions: DashboardSubmission[];
+  proposals: DashboardProposal[];
+  policies: DashboardPolicy[];
+};
+
+const isoDate = (d: Date | null | undefined) =>
+  d ? d.toISOString().slice(0, 10) : null;
+const num = (v: { toString(): string } | null | undefined) =>
+  v == null ? 0 : Number(v.toString());
+
+/**
+ * Everything the signed-in client's dashboard shows, matched by account email
+ * (same rule as getMySubmissions). Customer-facing only: no carrier quotes
+ * that haven't been presented in a proposal, no commission/producer fields,
+ * and draft/cancelled proposals stay internal.
+ */
+export async function getMyDashboard(): Promise<CustomerDashboard> {
+  const { user } = await requireClient();
+  const mine = { customer: { email: user.email } };
+
+  const [submissions, proposals, policies] = await Promise.all([
+    db.submission.findMany({
+      where: mine,
+      orderBy: { createdAt: "desc" },
+      select: {
+        uuid: true,
+        status: true,
+        namedInsured: true,
+        linesOfBusiness: true,
+        targetEffectiveDate: true,
+        createdAt: true,
+        customer: { select: { businessName: true } },
+        _count: { select: { locations: true } },
+      },
+    }),
+    db.proposal.findMany({
+      where: { ...mine, status: { in: ["presented", "accepted", "declined", "expired"] } },
+      orderBy: { createdAt: "desc" },
+      select: {
+        uuid: true,
+        token: true,
+        status: true,
+        title: true,
+        createdAt: true,
+        presentedAt: true,
+        submission: {
+          select: {
+            namedInsured: true,
+            targetEffectiveDate: true,
+            customer: { select: { businessName: true } },
+          },
+        },
+        quotes: {
+          select: {
+            carrierQuote: {
+              select: {
+                premium: true,
+                policyFee: true,
+                otherFees: true,
+                taxes: true,
+                effectiveDate: true,
+                carrier: { select: { name: true } },
+              },
+            },
+          },
+        },
+      },
+    }),
+    db.policy.findMany({
+      where: mine,
+      orderBy: { inceptionDate: "desc" },
+      select: {
+        uuid: true,
+        policyNumber: true,
+        inceptionDate: true,
+        expirationDate: true,
+        carrier: { select: { name: true } },
+        linesOfBusiness: { select: { code: true } },
+      },
+    }),
+  ]);
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  return {
+    email: user.email,
+    submissions: submissions.map((s) => ({
+      uuid: s.uuid,
+      ref: s.uuid.slice(0, 8).toUpperCase(),
+      namedInsured: s.customer.businessName || s.namedInsured || "Untitled submission",
+      lines: Array.isArray(s.linesOfBusiness) ? (s.linesOfBusiness as string[]) : [],
+      properties: s._count.locations,
+      effectiveDate: isoDate(s.targetEffectiveDate),
+      createdAt: isoDate(s.createdAt)!,
+      status: s.status,
+    })),
+    proposals: proposals.map((p) => {
+      const cqs = p.quotes.map((q) => q.carrierQuote);
+      const effective =
+        isoDate(p.submission.targetEffectiveDate) ??
+        isoDate(cqs.find((c) => c.effectiveDate)?.effectiveDate ?? null);
+      return {
+        token: p.token,
+        ref: p.uuid.slice(0, 8).toUpperCase(),
+        namedInsured:
+          p.submission.customer.businessName || p.submission.namedInsured || p.title || "Proposal",
+        carriers: Array.from(new Set(cqs.map((c) => c.carrier.name))),
+        effectiveDate: effective,
+        createdAt: isoDate(p.presentedAt ?? p.createdAt)!,
+        totalPremium: cqs.reduce(
+          (sum, c) => sum + num(c.premium) + num(c.policyFee) + num(c.otherFees) + num(c.taxes),
+          0,
+        ),
+        status: p.status,
+      };
+    }),
+    policies: policies.map((p) => {
+      const start = isoDate(p.inceptionDate)!;
+      const end = isoDate(p.expirationDate)!;
+      return {
+        uuid: p.uuid,
+        policyNumber: p.policyNumber,
+        carrier: p.carrier.name,
+        lines: p.linesOfBusiness.map((l) => l.code),
+        inceptionDate: start,
+        expirationDate: end,
+        status: end < today ? "expired" : start > today ? "upcoming" : "active",
+      };
+    }),
+  };
 }

@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 type Variant = React.ComponentProps<typeof Badge>["variant"];
 
 /** Client-facing label + badge style for each SubmissionStatus. */
-const STATUS: Record<string, { label: string; variant: Variant }> = {
+export const SUBMISSION_STATUS: Record<string, { label: string; variant: Variant }> = {
   draft: { label: "In progress", variant: "outline" },
   ready: { label: "Submitted", variant: "secondary" },
   sent: { label: "With carriers", variant: "default" },
@@ -16,6 +16,6 @@ const STATUS: Record<string, { label: string; variant: Variant }> = {
 };
 
 export function SubmissionStatusBadge({ status }: { status: string }) {
-  const s = STATUS[status] ?? { label: status, variant: "secondary" as const };
+  const s = SUBMISSION_STATUS[status] ?? { label: status, variant: "secondary" as const };
   return <Badge variant={s.variant}>{s.label}</Badge>;
 }

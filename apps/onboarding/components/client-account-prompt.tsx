@@ -37,6 +37,14 @@ async function runLink(link: LinkTarget): Promise<void> {
   else await linkClientToProposal(link.token);
 }
 
+/** Where the client lands after authenticating: their dashboard, with a
+ *  "submission received" banner when they came from a submission. */
+function dashboardHref(link: LinkTarget): string {
+  return link.kind === "submission"
+    ? `/portal?submitted=${encodeURIComponent(link.uuid)}`
+    : "/portal";
+}
+
 export function ClientAccountPrompt({
   email,
   exists,
@@ -74,9 +82,9 @@ export function ClientAccountPrompt({
           <Button
             className="w-full"
             nativeButton={false}
-            render={<Link href="/portal/submissions" />}
+            render={<Link href={dashboardHref(link)} />}
           >
-            View in your portal
+            Go to your dashboard
             <ArrowRight data-icon="inline-end" />
           </Button>
         </CardContent>
@@ -117,7 +125,7 @@ export function ClientAccountPrompt({
         // Account/auth succeeded even if linking hiccupped; the portal matches
         // by email so the submission still shows up.
       }
-      router.push("/portal/submissions");
+      router.push(dashboardHref(link));
       router.refresh();
     });
   }
