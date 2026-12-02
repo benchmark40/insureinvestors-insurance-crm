@@ -61,8 +61,11 @@ export async function saveDocument(opts: {
   filename: string;
   contentType: string;
   bytes: Buffer;
+  /** Optional sub-folder under the submission (e.g. "client"). */
+  folder?: string;
 }): Promise<string> {
-  const name = `${randomBytes(12).toString("hex")}${safeExt(opts.filename)}`;
+  const sub = opts.folder ? `${opts.folder.replace(/[^a-z0-9-]/gi, "")}/` : "";
+  const name = `${sub}${randomBytes(12).toString("hex")}${safeExt(opts.filename)}`;
 
   if (blobStorageEnabled()) {
     const pathname = `${submissionBlobPrefix(opts.submissionUuid)}${name}`;
@@ -75,9 +78,9 @@ export async function saveDocument(opts: {
   }
   if (process.env.VERCEL) throw new StorageUnavailableError();
 
-  const dir = join(UPLOADS_ROOT, opts.submissionUuid);
-  await mkdir(dir, { recursive: true });
-  await writeFile(join(dir, name), opts.bytes);
+  const full = join(UPLOADS_ROOT, opts.submissionUuid, name);
+  await mkdir(join(full, ".."), { recursive: true });
+  await writeFile(full, opts.bytes);
   return `${opts.submissionUuid}/${name}`;
 }
 
