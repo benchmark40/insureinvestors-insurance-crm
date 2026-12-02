@@ -11,13 +11,26 @@ export async function getPolicyByUuid(uuid: string) {
     include: {
       customer: true,
       carrier: true,
-      submission: true,
+      // The submission this policy was bound from (null for AMS360 imports).
+      // Its GL limits/classifications and documents feed the read-only line
+      // tabs on the policy page.
+      submission: {
+        include: {
+          glCoverage: true,
+          glClassifications: {
+            orderBy: [{ location: { locationNumber: "asc" } }, { id: "asc" }],
+            include: { location: true },
+          },
+          documents: { orderBy: { uploadedAt: "desc" } },
+        },
+      },
       boundQuote: { include: { carrier: true } },
       transactions: {
         orderBy: { effectiveDate: "desc" },
         include: {
           invoice: true,
           buildingCoverages: {
+            orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
             include: {
               building: { include: { location: true } },
               lineOfBusiness: true,
@@ -25,7 +38,10 @@ export async function getPolicyByUuid(uuid: string) {
           },
         },
       },
-      linesOfBusiness: { include: { writingCompany: true } },
+      linesOfBusiness: {
+        orderBy: { id: "asc" },
+        include: { writingCompany: true },
+      },
       locations: {
         orderBy: { locationNumber: "asc" },
         include: { buildings: { orderBy: { buildingNumber: "asc" } } },
