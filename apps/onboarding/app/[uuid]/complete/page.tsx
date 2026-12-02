@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { Icon } from "@/components/portfolio/bm-ui";
 import { PortfolioShell } from "@/components/portfolio/shell";
@@ -18,6 +18,16 @@ export default async function CompletePage({
   const accountState = await getOnboardingAccountState(
     submission.customer.email,
   );
+  // Already signed in as this submission's client: go straight to their
+  // dashboard (it matches records by account email, so only redirect when the
+  // signed-in account is the one this submission belongs to).
+  if (
+    accountState.clientSession &&
+    accountState.clientSession.email.toLowerCase() ===
+      submission.customer.email.toLowerCase()
+  ) {
+    redirect(`/portal?submitted=${encodeURIComponent(submission.uuid)}`);
+  }
 
   const buildingCount = submission.locations.reduce(
     (n, l) => n + l.buildings.length,

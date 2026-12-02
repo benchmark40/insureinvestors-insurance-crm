@@ -22,12 +22,20 @@ export function PortalHeader() {
 
   return (
     <header className="border-b">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link
-          href="/portal/submissions"
-          className="font-semibold tracking-tight hover:opacity-80"
+          href="/portal"
+          className="rounded hover:opacity-80"
+          aria-label="Benchmark Insurance Group — your dashboard"
         >
-          InsureInvestors
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/benchmark-horizontal.png"
+            alt=""
+            width={1100}
+            height={300}
+            className="block h-[30px] w-auto"
+          />
         </Link>
         {session && (
           <div className="text-muted-foreground flex items-center gap-4 text-sm">

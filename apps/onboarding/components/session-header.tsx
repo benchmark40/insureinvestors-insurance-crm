@@ -41,7 +41,7 @@ export async function SessionHeader() {
               variant="ghost"
               size="sm"
               nativeButton={false}
-              render={<Link href="/portal/submissions" />}
+              render={<Link href="/portal" />}
             >
               My portal
             </Button>
