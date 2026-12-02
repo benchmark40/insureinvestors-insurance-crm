@@ -37,7 +37,6 @@ import {
   HVAC_OPTIONS,
   PLUMBING_OPTIONS,
   PROPERTY_TYPE_OPTIONS,
-  PROPERTY_USE_OPTIONS,
   ROOF_COVERING_OPTIONS,
   ROOF_TYPE_OPTIONS,
   TENANT_TYPE_OPTIONS,
@@ -125,7 +124,9 @@ export function BuildingCard({ building }: { building: Building }) {
   // use
   const [propertyType, setPropertyType] = useState(building.propertyType);
   const [propertyUsage, setPropertyUsage] = useState(building.propertyUsage);
-  const [tenantType, setTenantType] = useState(building.tenantType);
+  // Tenant type is no longer asked (its options now feed Property usage); the
+  // stored value is carried through saves unchanged.
+  const [tenantType] = useState(building.tenantType);
   const [occupancyPercent, setOccupancyPercent] = useState(
     building.occupancyPercent ?? "",
   );
@@ -344,21 +345,11 @@ export function BuildingCard({ building }: { building: Building }) {
                   <OptionSelect
                     id={id("pusage")}
                     value={propertyUsage}
-                    options={PROPERTY_USE_OPTIONS}
+                    options={TENANT_TYPE_OPTIONS}
                     placeholder="Select property use"
                     onValueChange={(v) =>
                       pick(setPropertyUsage, "propertyUsage", v)
                     }
-                  />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor={id("ttype")}>Tenant type</FieldLabel>
-                  <OptionSelect
-                    id={id("ttype")}
-                    value={tenantType}
-                    options={TENANT_TYPE_OPTIONS}
-                    placeholder="Select tenant type"
-                    onValueChange={(v) => pick(setTenantType, "tenantType", v)}
                   />
                 </Field>
                 <Field>

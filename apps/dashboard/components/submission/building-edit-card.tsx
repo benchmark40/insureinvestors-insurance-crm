@@ -106,7 +106,9 @@ export function BuildingEditCard({
 
   const [propertyType, setPropertyType] = useState(building.propertyType);
   const [propertyUsage, setPropertyUsage] = useState(building.propertyUsage);
-  const [tenantType, setTenantType] = useState(building.tenantType);
+  // Tenant type is no longer edited here; the stored value is carried through
+  // saves unchanged.
+  const [tenantType] = useState(building.tenantType);
   const [occupancyPercent, setOccupancyPercent] = useState(
     building.occupancyPercent ?? "",
   );
@@ -319,15 +321,6 @@ export function BuildingEditCard({
                     onChange={(e) => setPropertyUsage(e.target.value)}
                     onBlur={save}
                     placeholder="Office, retail, multifamily…"
-                  />
-                </Cell>
-                <Cell label="Tenant type">
-                  <CompactInput
-                    id={id("ttype")}
-                    value={tenantType}
-                    onChange={(e) => setTenantType(e.target.value)}
-                    onBlur={save}
-                    placeholder="Residential, commercial…"
                   />
                 </Cell>
                 <Cell label="Occupancy %">

@@ -25,6 +25,10 @@ export type SerializedBuilding = {
   electricalType: string;
   plumbingType: string;
   hvacType: string;
+  roofCoveringYear: number | null;
+  electricalYear: number | null;
+  plumbingYear: number | null;
+  hvacYear: number | null;
   fireAlarmType: string;
   occupancyPercent: string | null;
   numUnits: number | null;
@@ -97,6 +101,10 @@ export function locationToProperty(loc: SerializedLocation): PortfolioProperty {
     construction: s(b?.constructionType),
     roofShape: s(b?.roofType),
     roofMaterial: s(b?.roofCoveringType),
+    roofYear: s(b?.roofCoveringYear),
+    plumbingYear: s(b?.plumbingYear),
+    electricalYear: s(b?.electricalYear),
+    hvacYear: s(b?.hvacYear),
     bldgSqft: s(b?.totalSqft),
     pool: b?.pool ? "Yes" : b ? "No" : "",
     condition: s(b?.propertyCondition),
@@ -174,6 +182,10 @@ export function toBuildingPatch(v: PropertyValues): BuildingPatch {
     plumbingType: v.plumbing ?? "",
     electricalType: v.wiring ?? "",
     hvacType: v.hvac ?? "",
+    roofCoveringYear: toInt(v.roofYear ?? ""),
+    plumbingYear: toInt(v.plumbingYear ?? ""),
+    electricalYear: toInt(v.electricalYear ?? ""),
+    hvacYear: toInt(v.hvacYear ?? ""),
     fireAlarmType: v.fireAlarm ?? "",
     numUnits: toInt(v.units ?? ""),
     numStories: toInt(v.stories ?? ""),
