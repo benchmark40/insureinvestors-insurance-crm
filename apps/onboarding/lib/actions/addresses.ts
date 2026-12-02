@@ -11,6 +11,7 @@ import { db } from "@insureinvestorsv2/db";
 import {
   enrichAddress as enrichAddressShared,
   enrichBuildingFromPropertyId,
+  geocodeAddress as geocodeAddressShared,
   searchAddresses as searchAddressesShared,
   type AddressSuggestion,
   type EnrichedBuilding,
@@ -23,6 +24,12 @@ export async function searchAddresses(
   query: string,
 ): Promise<AddressSuggestion[]> {
   return searchAddressesShared(query);
+}
+
+export async function geocodeAddress(
+  address: string,
+): Promise<{ lat: number; lon: number } | null> {
+  return geocodeAddressShared(address);
 }
 
 export async function enrichAddress(
