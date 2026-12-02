@@ -6,6 +6,7 @@ import { PageShell } from "@/components/page-shell";
 import { SubmissionHeader } from "@/components/submission-header";
 import { CarriersTab } from "@/components/submission/carriers-tab";
 import { DocumentsTab } from "@/components/submission/documents-tab";
+import { FormsTab } from "@/components/submission/forms/forms-tab";
 import { GeneralTab } from "@/components/submission/general-tab";
 import { GLTab } from "@/components/submission/gl-tab";
 import { OverviewTab } from "@/components/submission/overview-tab";
@@ -19,6 +20,8 @@ import {
 } from "@/components/ui/tabs";
 import { getSubmissionByUuid } from "@/lib/actions/submissions";
 import { listProposals } from "@/lib/actions/proposals";
+import { loadSubmissionForPdf } from "@/lib/pdf/load";
+import { requireAuth } from "@/lib/require-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +31,7 @@ const SUBMISSION_TABS = [
   "properties",
   "underwriting",
   "gl",
+  "forms",
   "documents",
   "carriers",
 ] as const;
@@ -37,13 +41,17 @@ export default async function SubmissionDetailPage({
   searchParams,
 }: {
   params: Promise<{ uuid: string }>;
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; form?: string }>;
 }) {
   const { uuid } = await params;
-  const { tab } = await searchParams;
+  const { tab, form } = await searchParams;
   const submission = await getSubmissionByUuid(uuid);
   if (!submission) notFound();
   const proposals = await listProposals(uuid);
+  // The Forms tab works off the exact loader the PDF route uses, so what it
+  // shows as filled is what the generated PDF prints.
+  const formsData = await loadSubmissionForPdf(await requireAuth(), uuid);
+  if (!formsData) notFound();
 
   const initialTab = SUBMISSION_TABS.includes(
     tab as (typeof SUBMISSION_TABS)[number],
@@ -172,6 +180,7 @@ export default async function SubmissionDetailPage({
           </TabsTrigger>
           <TabsTrigger value="underwriting">Underwriting</TabsTrigger>
           <TabsTrigger value="gl">General Liability</TabsTrigger>
+          <TabsTrigger value="forms">Forms</TabsTrigger>
           <TabsTrigger value="documents">Documents</TabsTrigger>
           <TabsTrigger value="carriers">
             Carriers ({submission.recipients.length})
@@ -455,6 +464,10 @@ export default async function SubmissionDetailPage({
               };
             })}
           />
+        </TabsContent>
+
+        <TabsContent value="forms" className="mt-6">
+          <FormsTab data={formsData} initialForm={form} />
         </TabsContent>
 
         <TabsContent value="documents" className="mt-6">

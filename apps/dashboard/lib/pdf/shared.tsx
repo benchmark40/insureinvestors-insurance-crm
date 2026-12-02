@@ -291,6 +291,7 @@ export type SubmissionForPdf = {
   groupName: string;
   customer: {
     id: number;
+    uuid: string;
     businessName: string;
     dba: string;
     businessEntity: string;
@@ -357,6 +358,7 @@ export type SubmissionForPdf = {
   }>;
   locations: Array<{
     id: number;
+    uuid: string;
     locationNumber: number;
     addressLine1: string;
     addressLine2: string;
@@ -416,10 +418,13 @@ export type SubmissionForPdf = {
 
 export function fmtDate(d: Date | null | undefined): string {
   if (!d) return "—";
+  // Every date the PDFs print is a @db.Date column (stored as UTC midnight),
+  // so format in UTC or it shows the previous day on servers west of UTC.
   return new Date(d).toLocaleDateString("en-US", {
     year: "numeric",
     month: "short",
     day: "numeric",
+    timeZone: "UTC",
   });
 }
 
