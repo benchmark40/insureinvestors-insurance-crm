@@ -17,7 +17,7 @@ const FORM_TITLES: Record<string, string> = {
 };
 
 export async function GET(
-  _req: Request,
+  req: Request,
   ctx: { params: Promise<{ type: string; uuid: string }> },
 ) {
   const { type, uuid } = await ctx.params;
@@ -53,10 +53,14 @@ export async function GET(
   // via the Response body type Next accepts.
   const stream = (await renderToStream(doc)) as unknown as ReadableStream;
 
+  // ?inline=1 lets the Forms tab show the PDF in an iframe instead of
+  // downloading it.
+  const inline = new URL(req.url).searchParams.get("inline") === "1";
+
   return new NextResponse(stream, {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Content-Disposition": `${inline ? "inline" : "attachment"}; filename="${filename}"`,
       "Cache-Control": "no-store",
     },
   });

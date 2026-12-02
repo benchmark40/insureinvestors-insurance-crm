@@ -71,6 +71,7 @@ export async function loadSubmissionForPdf(
     groupName: row.groupName,
     customer: {
       id: row.customer.id,
+      uuid: row.customer.uuid,
       businessName: row.customer.businessName,
       dba: row.customer.dba,
       businessEntity: row.customer.businessEntity,
@@ -137,6 +138,7 @@ export async function loadSubmissionForPdf(
     })),
     locations: row.locations.map((loc) => ({
       id: loc.id,
+      uuid: loc.uuid,
       locationNumber: loc.locationNumber,
       addressLine1: loc.addressLine1,
       addressLine2: loc.addressLine2,
