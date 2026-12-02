@@ -340,6 +340,17 @@
 .mapcard__ctrls button+button{border-top:1px solid var(--line)}
 .mapcard__tag{position:absolute;right:9px;bottom:7px;font-family:var(--mono);font-size:9.5px;color:#7c8aa0;text-shadow:0 1px 2px rgba(255,255,255,.6)}
 .mappin{filter:drop-shadow(0 4px 6px rgba(14,27,46,.35))}
+/* live OSM map — sits over the illustration, fades in once tiles load.
+   isolation keeps Leaflet's internal z-indexes (up to 1000) inside the card. */
+.mapcard{isolation:isolate}
+.mapcard__live{position:absolute;inset:0;z-index:1;opacity:0;transition:opacity .35s ease;background:transparent}
+.mapcard__live.is-ready{opacity:1}
+.mapcard__addr,.mapcard__tag{z-index:2}
+/* Tailwind preflight's img{max-width:100%} collapses Leaflet tiles to 0 width
+   inside its 0×0 panes — tiles must keep their intrinsic 256px size. */
+.mapcard__live img{max-width:none!important;max-height:none!important}
+.mapcard__live .leaflet-control-attribution{font-size:10px;background:rgba(255,255,255,.8)}
+.mappin--live{background:none;border:none}
 
 /* ── summary grid ── */
 .summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;margin-bottom:16px}

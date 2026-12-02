@@ -22,6 +22,7 @@ import {
   savePropertyDetails,
 } from "@/lib/actions/portfolio";
 import type { PortfolioProperty } from "@/components/portfolio/property";
+import { PropertyMap } from "@/components/portfolio/property-map";
 import { toBuildingPatch, toLocationPatch } from "@/components/portfolio/property";
 import {
   SECTIONS,
@@ -505,6 +506,10 @@ function ConfirmStage({
 }
 
 function MapCard({ prop }: { prop: PortfolioProperty }) {
+  const [live, setLive] = useState(false);
+  const query =
+    [prop.line1, prop.city, prop.region].filter(Boolean).join(", ") ||
+    prop.address;
   return (
     <div className="mapcard">
       <svg
@@ -561,6 +566,7 @@ function MapCard({ prop }: { prop: PortfolioProperty }) {
           <circle cx="0" cy="12" r="7" fill="#fff" />
         </g>
       </svg>
+      {query && <PropertyMap address={query} onReady={setLive} />}
       <div className="mapcard__addr">
         <Icon name="pin" size={17} />
         <span>
@@ -572,7 +578,7 @@ function MapCard({ prop }: { prop: PortfolioProperty }) {
           </em>
         </span>
       </div>
-      <span className="mapcard__tag">Map data · Benchmark</span>
+      {!live && <span className="mapcard__tag">Map data · Benchmark</span>}
     </div>
   );
 }

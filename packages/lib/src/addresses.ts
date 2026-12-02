@@ -278,6 +278,30 @@ function toStateAbbrev(full: string | undefined, iso: string | undefined) {
   return STATE_ABBREV[full] ?? "";
 }
 
+/**
+ * Free single-address geocode via Nominatim, used to place the property on the
+ * confirm-screen map. Works with or without a RealEstateAPI key. Results are
+ * cached in-process so re-renders don't re-hit Nominatim (1 req/s policy).
+ */
+const geocodeCache = new Map<string, { lat: number; lon: number } | null>();
+
+export async function geocodeAddress(
+  address: string,
+): Promise<{ lat: number; lon: number } | null> {
+  const q = address.trim();
+  if (q.length < 4) return null;
+  const key = q.toLowerCase();
+  if (geocodeCache.has(key)) return geocodeCache.get(key) ?? null;
+
+  const [hit] = await nominatimSearch(q);
+  const result =
+    hit && Number.isFinite(hit.latitude) && Number.isFinite(hit.longitude)
+      ? { lat: hit.latitude, lon: hit.longitude }
+      : null;
+  geocodeCache.set(key, result);
+  return result;
+}
+
 async function nominatimSearch(q: string): Promise<AddressSuggestion[]> {
   const url = `${NOMINATIM}?q=${encodeURIComponent(q)}&format=jsonv2&addressdetails=1&limit=5&countrycodes=us`;
   let raw: NominatimHit[] = [];
