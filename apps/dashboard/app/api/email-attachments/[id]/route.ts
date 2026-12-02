@@ -22,15 +22,18 @@ export async function GET(
   _req: Request,
   ctx: { params: Promise<{ id: string }> },
 ) {
-  await requireAuth();
+  const { customerWhere } = await requireAuth();
   const { id } = await ctx.params;
   const attachmentId = Number(id);
   if (!Number.isFinite(attachmentId)) {
     return new NextResponse("Bad id", { status: 400 });
   }
 
-  const row = await db.emailAttachment.findUnique({
-    where: { id: attachmentId },
+  const row = await db.emailAttachment.findFirst({
+    where: {
+      id: attachmentId,
+      emailResponse: { submission: { customer: customerWhere } },
+    },
   });
   if (!row) return new NextResponse("Not found", { status: 404 });
 

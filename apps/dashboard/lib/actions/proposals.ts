@@ -37,7 +37,7 @@ async function ownedProposal(proposalId: number) {
   const proposal = await db.proposal.findFirst({
     where: {
       id: proposalId,
-      submission: { customer: { brokerId: ctx.broker.id } },
+      submission: { customer: ctx.customerWhere },
     },
     include: {
       submission: { select: { id: true, uuid: true, customerId: true } },
@@ -56,7 +56,7 @@ export async function listProposals(
     where: {
       submission: {
         uuid: submissionUuid,
-        customer: { brokerId: ctx.broker.id },
+        customer: ctx.customerWhere,
       },
     },
     orderBy: { createdAt: "desc" },
@@ -105,7 +105,7 @@ export async function createDraftProposal(
   const submission = await db.submission.findFirst({
     where: {
       uuid: submissionUuid,
-      customer: { brokerId: ctx.broker.id },
+      customer: ctx.customerWhere,
     },
     select: { id: true, customerId: true, locations: { select: { id: true } } },
   });

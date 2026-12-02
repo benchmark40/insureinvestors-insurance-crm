@@ -4,8 +4,8 @@ import { requireAuth } from "@/lib/require-auth";
 
 /** Submission KPI counts shown on the underwriting dashboard cards. Broker-scoped. */
 export async function getSubmissionStats() {
-  const { broker } = await requireAuth();
-  const where = { customer: { brokerId: broker.id } };
+  const { customerWhere } = await requireAuth();
+  const where = { customer: customerWhere };
 
   const [total, byStatus, last30] = await Promise.all([
     db.submission.count({ where }),
@@ -38,9 +38,9 @@ export async function getSubmissionStats() {
 
 /** All submissions for the current broker, newest first. */
 export async function listSubmissions() {
-  const { broker } = await requireAuth();
+  const { customerWhere } = await requireAuth();
   const rows = await db.submission.findMany({
-    where: { customer: { brokerId: broker.id } },
+    where: { customer: customerWhere },
     orderBy: { createdAt: "desc" },
     include: {
       customer: true,
@@ -66,9 +66,9 @@ export type SubmissionRow = Awaited<ReturnType<typeof listSubmissions>>[number];
 
 /** All policies for the current broker, newest first. */
 export async function listPolicies() {
-  const { broker } = await requireAuth();
+  const { customerWhere } = await requireAuth();
   const rows = await db.policy.findMany({
-    where: { customer: { brokerId: broker.id } },
+    where: { customer: customerWhere },
     orderBy: { createdAt: "desc" },
     include: {
       customer: true,
@@ -98,9 +98,9 @@ export async function listPolicies() {
 
 /** All carrier quotes across the current broker's submissions. */
 export async function listQuotes() {
-  const { broker } = await requireAuth();
+  const { customerWhere } = await requireAuth();
   const rows = await db.carrierQuote.findMany({
-    where: { submission: { customer: { brokerId: broker.id } } },
+    where: { submission: { customer: customerWhere } },
     orderBy: { createdAt: "desc" },
     include: {
       carrier: true,
@@ -122,11 +122,12 @@ export async function listQuotes() {
 
 /** All customers in the current broker. */
 export async function listCustomers() {
-  const { broker } = await requireAuth();
+  const { customerWhere, isAdmin } = await requireAuth();
   const rows = await db.customer.findMany({
-    where: { brokerId: broker.id },
+    where: customerWhere,
     orderBy: { createdAt: "desc" },
     include: {
+      defaultProducer: { select: { id: true, name: true, email: true } },
       _count: { select: { submissions: true, policies: true, claims: true } },
     },
   });
@@ -145,6 +146,9 @@ export async function listCustomers() {
     policyCount: c._count.policies,
     claimCount: c._count.claims,
     createdAt: c.createdAt.toISOString(),
+    agentId: c.defaultProducerId,
+    agentName: c.defaultProducer ? c.defaultProducer.name || c.defaultProducer.email : null,
+    canAssign: isAdmin,
   }));
 }
 

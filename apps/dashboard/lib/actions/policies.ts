@@ -5,9 +5,9 @@ import { db } from "@insureinvestorsv2/db";
 import { requireAuth } from "@/lib/require-auth";
 
 export async function getPolicyByUuid(uuid: string) {
-  const { broker } = await requireAuth();
+  const { customerWhere } = await requireAuth();
   return db.policy.findFirst({
-    where: { uuid, customer: { brokerId: broker.id } },
+    where: { uuid, customer: customerWhere },
     include: {
       customer: true,
       carrier: true,

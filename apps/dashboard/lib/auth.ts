@@ -48,6 +48,10 @@ export const auth = betterAuth({
     enabled: true,
     autoSignIn: true,
     minPasswordLength: 8,
+    // Invite-only: accounts are created by lib/team/accounts.ts when an
+    // invite is accepted (or for an ADMIN_EMAILS bootstrap), never by the
+    // public sign-up endpoint.
+    disableSignUp: true,
   },
   // MVP: keep email verification off so a fresh signup can go straight to the
   // dashboard. Turn on once we wire an email sender (Phase 7 polish).

@@ -57,12 +57,12 @@ export async function getSubmissionThread(
   submissionUuid: string,
   recipientId: number,
 ): Promise<SubmissionThread> {
-  const { broker } = await requireAuth();
+  const { customerWhere } = await requireAuth();
 
   const recipient = await db.submissionRecipient.findFirst({
     where: {
       id: recipientId,
-      submission: { uuid: submissionUuid, customer: { brokerId: broker.id } },
+      submission: { uuid: submissionUuid, customer: customerWhere },
     },
     include: { personnel: true, submission: { select: { id: true } } },
   });
@@ -128,12 +128,12 @@ export async function replyInThread(
   body: string,
 ): Promise<void> {
   if (!body.trim()) throw new Error("Reply body is empty");
-  const { broker } = await requireAuth();
+  const { customerWhere } = await requireAuth();
 
   const recipient = await db.submissionRecipient.findFirst({
     where: {
       id: recipientId,
-      submission: { uuid: submissionUuid, customer: { brokerId: broker.id } },
+      submission: { uuid: submissionUuid, customer: customerWhere },
     },
     select: {
       id: true,
@@ -209,11 +209,11 @@ export async function simulateCarrierReply(
   }
   if (!body.trim()) throw new Error("Reply body is empty");
 
-  const { broker } = await requireAuth();
+  const { customerWhere } = await requireAuth();
   const recipient = await db.submissionRecipient.findFirst({
     where: {
       id: recipientId,
-      submission: { uuid: submissionUuid, customer: { brokerId: broker.id } },
+      submission: { uuid: submissionUuid, customer: customerWhere },
     },
     include: {
       personnel: { select: { firstName: true, lastName: true, email: true } },

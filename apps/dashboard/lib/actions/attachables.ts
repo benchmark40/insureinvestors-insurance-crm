@@ -33,9 +33,9 @@ const FORM_ORDER: FormType[] = [
 export async function listSubmissionAttachables(
   submissionUuid: string,
 ): Promise<SubmissionAttachables> {
-  const { broker } = await requireAuth();
+  const { customerWhere } = await requireAuth();
   const submission = await db.submission.findFirst({
-    where: { uuid: submissionUuid, customer: { brokerId: broker.id } },
+    where: { uuid: submissionUuid, customer: customerWhere },
     select: {
       id: true,
       documents: {

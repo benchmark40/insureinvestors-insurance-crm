@@ -57,7 +57,7 @@ export async function deleteSubmissionDocument(id: number): Promise<void> {
   const doc = await db.submissionDocument.findFirst({
     where: {
       id,
-      submission: { customer: { brokerId: ctx.broker.id } },
+      submission: { customer: ctx.customerWhere },
     },
     include: { submission: { select: { uuid: true } } },
   });

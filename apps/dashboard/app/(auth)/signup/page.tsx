@@ -22,7 +22,8 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
-import { signUp } from "@/lib/auth-client";
+import { bootstrapAdminSignup } from "@/lib/actions/team";
+import { signIn } from "@/lib/auth-client";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -38,9 +39,15 @@ export default function SignupPage() {
       return;
     }
     startTransition(async () => {
-      const { error } = await signUp.email({ email, password, name });
+      const res = await bootstrapAdminSignup({ name, email, password });
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      const { error } = await signIn.email({ email, password });
       if (error) {
-        toast.error(error.message || "Couldn't create account");
+        toast.error(error.message || "Account created. Please sign in.");
+        router.replace("/login");
         return;
       }
       router.replace("/");
@@ -54,9 +61,9 @@ export default function SignupPage() {
         <div className="bg-primary/10 text-primary mx-auto mb-2 flex size-12 items-center justify-center rounded-lg">
           <ShipIcon className="size-6" />
         </div>
-        <CardTitle className="text-2xl">Create your account</CardTitle>
+        <CardTitle className="text-2xl">Admin setup</CardTitle>
         <CardDescription>
-          Set up your broker login for InsureInvestors
+          Only for emails listed as admins. Everyone else joins with an invite link from an admin.
         </CardDescription>
       </CardHeader>
       <CardContent>

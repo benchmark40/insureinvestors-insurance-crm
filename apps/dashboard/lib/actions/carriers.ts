@@ -112,7 +112,7 @@ export async function sendSubmissionToCarriers(
   const submission = await db.submission.findFirst({
     where: {
       uuid: submissionUuid,
-      customer: { brokerId: ctx.broker.id },
+      customer: ctx.customerWhere,
     },
     select: { id: true, status: true },
   });
