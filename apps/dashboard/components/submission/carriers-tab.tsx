@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import {
   Ban,
@@ -7,6 +8,7 @@ import {
   CheckCircle2,
   Copy,
   FilePlus2,
+  FileSignature,
   FileText,
   Inbox,
   Mail,
@@ -34,6 +36,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
+  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
@@ -346,6 +349,16 @@ export function CarriersTab({
               Side-by-side comparison. Accept a quote to bundle it into a
               proposal.
             </CardDescription>
+            <CardAction>
+              <Button
+                size="sm"
+                nativeButton={false}
+                render={<Link href={`/submissions/${submissionUuid}/bind`} />}
+              >
+                <FileSignature data-icon="inline-start" />
+                Bind workspace
+              </Button>
+            </CardAction>
           </CardHeader>
           <CardContent className="p-0">
             <Table>

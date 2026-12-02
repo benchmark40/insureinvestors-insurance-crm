@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   Building2,
   CalendarClock,
+  FileSignature,
   Mail,
   ShieldCheck,
 } from "lucide-react";
@@ -112,6 +113,17 @@ export function SubmissionHeader({
               )}
             </div>
             <div className="flex gap-2">
+              {quoteCount > 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  nativeButton={false}
+                  render={<Link href={`/submissions/${uuid}/bind`} />}
+                >
+                  <FileSignature data-icon="inline-start" />
+                  Bind
+                </Button>
+              )}
               <Button variant="outline" size="sm">
                 <Mail data-icon="inline-start" />
                 Email carrier
