@@ -32,7 +32,7 @@ export default async function CustomersPage() {
       title="Customers"
       description={
         canAssign
-          ? `Every account on your broker.${unassigned ? ` ${unassigned} unassigned.` : ""} Assign each one to an agent so it shows up in their dashboard.`
+          ? `Every account on your broker.${unassigned ? ` ${unassigned.toLocaleString()} unassigned.` : ""} Assign each one to an agent so it shows up in their dashboard.`
           : "The accounts assigned to you. Submissions, policies, and claims aggregated."
       }
     >
