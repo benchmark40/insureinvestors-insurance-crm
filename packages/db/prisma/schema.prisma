@@ -276,6 +276,12 @@ model Submission {
   targetExpirationDate DateTime? @db.Date
   linesOfBusiness      Json      @default("[]")
 
+  // Product-driven submission builder: which product's question set this
+  // submission uses (e.g. "gl-contractors"), and answers to product-specific
+  // questions that have no dedicated column, keyed sectionKey -> fieldKey.
+  productKey String @default("")
+  answers    Json   @default("{}")
+
   // named insured snapshot
   namedInsured   String @default("")
   businessEntity String @default("")

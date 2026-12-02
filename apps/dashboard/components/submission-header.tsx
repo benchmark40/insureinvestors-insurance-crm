@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   ArrowLeft,
+  ClipboardList,
   Building2,
   CalendarClock,
   Mail,
@@ -116,7 +117,11 @@ export function SubmissionHeader({
                 <Mail data-icon="inline-start" />
                 Email carrier
               </Button>
-              <Button size="sm">Mark ready</Button>
+              {/* Submitting from the builder marks the submission ready. */}
+              <Button size="sm" nativeButton={false} render={<Link href={`/submissions/${uuid}/builder`} />}>
+                <ClipboardList data-icon="inline-start" />
+                Submission builder
+              </Button>
             </div>
           </CardContent>
         </Card>
