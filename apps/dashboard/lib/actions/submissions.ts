@@ -11,9 +11,9 @@ import {
 import { requireAuth } from "@/lib/require-auth";
 
 export async function getSubmissionByUuid(uuid: string) {
-  const { broker } = await requireAuth();
+  const { customerWhere } = await requireAuth();
   return db.submission.findFirst({
-    where: { uuid, customer: { brokerId: broker.id } },
+    where: { uuid, customer: customerWhere },
     include: {
       customer: true,
       locations: {
@@ -46,9 +46,9 @@ export async function updateSubmission(
   uuid: string,
   patch: SubmissionPatch,
 ): Promise<void> {
-  const { broker } = await requireAuth();
+  const { customerWhere } = await requireAuth();
   const submission = await db.submission.findFirst({
-    where: { uuid, customer: { brokerId: broker.id } },
+    where: { uuid, customer: customerWhere },
     select: { id: true },
   });
   if (!submission) throw new Error("Submission not found");

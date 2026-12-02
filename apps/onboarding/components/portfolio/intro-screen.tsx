@@ -6,7 +6,7 @@ import { Icon } from "./bm-ui";
  * Landing / intro — ported from the Benchmark design. "Start your portfolio"
  * enters the routed flow (which creates a submission and redirects to step 1).
  */
-export function IntroScreen() {
+export function IntroScreen({ startHref = "/start" }: { startHref?: string }) {
   const steps = [
     {
       n: "01",
@@ -41,7 +41,8 @@ export function IntroScreen() {
         profile automatically, then walk you through coverage in four quick
         steps.
       </p>
-      <Link href="/start" className="btn btn--primary btn--lg">
+      {/* No prefetch: /start creates a submission, so a hover prefetch would make a stray draft. */}
+      <Link href={startHref} prefetch={false} className="btn btn--primary btn--lg">
         <Icon name="plus" size={17} />
         Start your portfolio
       </Link>

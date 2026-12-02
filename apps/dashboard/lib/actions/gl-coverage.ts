@@ -55,7 +55,7 @@ export async function addGLClassification(
   const loc = await db.location.findFirst({
     where: {
       id: parsed.locationId,
-      submission: { customer: { brokerId: ctx.broker.id } },
+      submission: { customer: ctx.customerWhere },
     },
     select: { id: true },
   });
@@ -83,7 +83,7 @@ export async function addGLClassifications(
   const owned = await db.location.findMany({
     where: {
       id: { in: locationIds },
-      submission: { customer: { brokerId: ctx.broker.id } },
+      submission: { customer: ctx.customerWhere },
     },
     select: { id: true },
   });
@@ -109,7 +109,7 @@ export async function updateGLClassification(
     const loc = await db.location.findFirst({
       where: {
         id: parsed.locationId,
-        submission: { customer: { brokerId: ctx.broker.id } },
+        submission: { customer: ctx.customerWhere },
       },
       select: { id: true },
     });

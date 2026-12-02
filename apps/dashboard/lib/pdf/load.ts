@@ -12,7 +12,7 @@ export async function loadSubmissionForPdf(
   submissionUuid: string,
 ): Promise<SubmissionForPdf | null> {
   const row = await db.submission.findFirst({
-    where: { uuid: submissionUuid, customer: { brokerId: ctx.broker.id } },
+    where: { uuid: submissionUuid, customer: ctx.customerWhere },
     include: {
       customer: true,
       locations: {

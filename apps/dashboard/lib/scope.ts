@@ -13,7 +13,7 @@ export async function assertOwnedSubmission(
   uuid: string,
 ): Promise<{ id: number; uuid: string }> {
   const row = await db.submission.findFirst({
-    where: { uuid, customer: { brokerId: ctx.broker.id } },
+    where: { uuid, customer: ctx.customerWhere },
     select: { id: true, uuid: true },
   });
   if (!row) throw new Error("Submission not found");
@@ -25,7 +25,7 @@ export async function assertOwnedCustomer(
   uuid: string,
 ): Promise<{ id: number }> {
   const row = await db.customer.findFirst({
-    where: { uuid, brokerId: ctx.broker.id },
+    where: { uuid, ...ctx.customerWhere },
     select: { id: true },
   });
   if (!row) throw new Error("Customer not found");
@@ -40,8 +40,8 @@ export async function assertOwnedLocation(
     where: {
       uuid,
       OR: [
-        { submission: { customer: { brokerId: ctx.broker.id } } },
-        { policy: { customer: { brokerId: ctx.broker.id } } },
+        { submission: { customer: ctx.customerWhere } },
+        { policy: { customer: ctx.customerWhere } },
       ],
     },
     select: { id: true },
@@ -59,8 +59,8 @@ export async function assertOwnedBuilding(
       id,
       location: {
         OR: [
-          { submission: { customer: { brokerId: ctx.broker.id } } },
-          { policy: { customer: { brokerId: ctx.broker.id } } },
+          { submission: { customer: ctx.customerWhere } },
+          { policy: { customer: ctx.customerWhere } },
         ],
       },
     },
@@ -77,7 +77,7 @@ export async function assertOwnedRecipient(
   const row = await db.submissionRecipient.findFirst({
     where: {
       id,
-      submission: { customer: { brokerId: ctx.broker.id } },
+      submission: { customer: ctx.customerWhere },
     },
     select: { id: true, submissionId: true },
   });
@@ -92,7 +92,7 @@ export async function assertOwnedQuote(
   const row = await db.carrierQuote.findFirst({
     where: {
       id,
-      submission: { customer: { brokerId: ctx.broker.id } },
+      submission: { customer: ctx.customerWhere },
     },
     select: { id: true, submissionId: true },
   });

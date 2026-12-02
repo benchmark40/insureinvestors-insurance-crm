@@ -38,7 +38,7 @@ export async function GET(
   const doc = await db.submissionDocument.findFirst({
     where: {
       id,
-      submission: { customer: { brokerId: auth.broker.id } },
+      submission: { customer: auth.customerWhere },
     },
   });
   if (!doc) {

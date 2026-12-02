@@ -3,12 +3,25 @@ import { redirect } from "next/navigation";
 
 import { db } from "@insureinvestorsv2/db";
 
+import { isBootstrapAdmin } from "@/lib/team/admin-emails";
 import { auth } from "@/lib/auth";
+
+export type Role = "admin" | "agent";
 
 /**
  * Server-side auth gate. Use from server components, server actions, and route
- * handlers. Bounces to /login if there's no session OR if the user has no
- * broker yet (signup hook hadn't fired — shouldn't happen but safer to gate).
+ * handlers.
+ *
+ * - No session or no broker → /login. Deactivated → /no-access.
+ * - Signed in but neither an admin (`isStaff`) nor an agent (`isAgent`) →
+ *   /no-access. That covers accounts made before invites existed until an admin
+ *   gives them a role on the Settings page.
+ * - Emails listed in ADMIN_EMAILS are promoted to admin on first sign-in, which
+ *   is how the very first admin gets in.
+ *
+ * `customerWhere` is the filter every query must use for Customer rows (and
+ * anything reached through a customer). Admins see the whole broker; agents
+ * see only the customers assigned to them (`Customer.defaultProducerId`).
  */
 export async function requireAuth() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -21,8 +34,29 @@ export async function requireAuth() {
   if (!user || !user.broker) {
     redirect("/login");
   }
+  if (!user.isActive) redirect("/no-access");
 
-  return { user, broker: user.broker };
+  let isAdmin = user.isStaff;
+  if (!isAdmin && isBootstrapAdmin(user.email)) {
+    await db.user.update({ where: { id: user.id }, data: { isStaff: true } });
+    isAdmin = true;
+  }
+  if (!isAdmin && !user.isAgent) redirect("/no-access");
+
+  const broker = user.broker;
+  const role: Role = isAdmin ? "admin" : "agent";
+  const customerWhere = isAdmin
+    ? { brokerId: broker.id }
+    : { brokerId: broker.id, defaultProducerId: user.id };
+
+  return { user, broker, role, isAdmin, customerWhere };
 }
 
 export type AuthContext = Awaited<ReturnType<typeof requireAuth>>;
+
+/** Like requireAuth, but throws for anyone who isn't an admin (for server actions). */
+export async function requireAdmin(): Promise<AuthContext> {
+  const ctx = await requireAuth();
+  if (!ctx.isAdmin) throw new Error("Only admins can do that.");
+  return ctx;
+}

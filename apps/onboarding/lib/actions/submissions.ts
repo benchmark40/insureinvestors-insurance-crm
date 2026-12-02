@@ -26,15 +26,40 @@ async function defaultBroker() {
   });
 }
 
-/** Create a placeholder Customer + draft Submission and send the user into the flow. */
-export async function startFlow() {
+/**
+ * Create a placeholder Customer + draft Submission and send the user into the
+ * flow. With an agent id (from that agent's quote link) the new account is
+ * assigned to the agent; an unknown, inactive or non-agent id is ignored and the
+ * account lands unassigned for an admin to assign.
+ */
+export async function startFlow(agentId?: string | null) {
   const broker = await defaultBroker();
+  const agent = agentId
+    ? await db.user.findFirst({
+        where: {
+          id: agentId,
+          brokerId: broker.id,
+          isActive: true,
+          isClient: false,
+          OR: [{ isAgent: true }, { isStaff: true }],
+        },
+        select: { id: true },
+      })
+    : null;
   const submission = await db.$transaction(async (tx) => {
     const customer = await tx.customer.create({
-      data: { brokerId: broker.id, customerType: "commercial" },
+      data: {
+        brokerId: broker.id,
+        customerType: "commercial",
+        defaultProducerId: agent?.id ?? null,
+      },
     });
     return tx.submission.create({
-      data: { customerId: customer.id, status: "draft" },
+      data: {
+        customerId: customer.id,
+        status: "draft",
+        producerId: agent?.id ?? null,
+      },
     });
   });
 

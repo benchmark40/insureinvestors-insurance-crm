@@ -83,9 +83,9 @@ export default function LoginPage() {
           </FieldGroup>
         </form>
         <p className="text-muted-foreground mt-6 text-center text-sm">
-          No account yet?{" "}
+          Need access? Ask an admin for an invite link.{" "}
           <Link href="/signup" className="text-foreground hover:underline">
-            Create one
+            First-time admin setup
           </Link>
         </p>
       </CardContent>
