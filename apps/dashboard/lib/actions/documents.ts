@@ -1,17 +1,19 @@
 "use server";
 
-import { randomBytes } from "node:crypto";
-import { mkdir, unlink, writeFile } from "node:fs/promises";
-import { extname } from "node:path";
 import { revalidatePath } from "next/cache";
 
 import { db } from "@insureinvestorsv2/db";
 
 import { requireAuth } from "@/lib/require-auth";
 import { assertOwnedSubmission } from "@/lib/scope";
-import { fullStoragePath, uploadsRootFor } from "@/lib/uploads";
+import {
+  deleteDocument,
+  saveDocument,
+} from "@insureinvestorsv2/lib/src/storage";
 
-const MAX_BYTES = 20 * 1024 * 1024; // 20MB
+// Matches serverActions.bodySizeLimit in next.config.ts (Vercel caps request
+// bodies at ~4.5 MB for server actions).
+const MAX_BYTES = 4 * 1024 * 1024; // 4MB
 const ALLOWED_PREFIXES = ["application/", "image/", "text/"]; // generous; we're sandboxed
 
 export async function uploadSubmissionDocument(formData: FormData): Promise<void> {
@@ -22,7 +24,7 @@ export async function uploadSubmissionDocument(formData: FormData): Promise<void
   const file = formData.get("file");
   if (!(file instanceof File)) throw new Error("No file provided");
   if (file.size === 0) throw new Error("Empty file");
-  if (file.size > MAX_BYTES) throw new Error("File exceeds 20MB limit");
+  if (file.size > MAX_BYTES) throw new Error("File exceeds the 4 MB limit");
   if (
     file.type &&
     !ALLOWED_PREFIXES.some((p) => file.type.startsWith(p))
@@ -30,13 +32,12 @@ export async function uploadSubmissionDocument(formData: FormData): Promise<void
     throw new Error(`Unsupported file type: ${file.type}`);
   }
 
-  const dir = uploadsRootFor(submissionUuid);
-  await mkdir(dir, { recursive: true });
-  const safeExt = extname(file.name).toLowerCase().replace(/[^.a-z0-9]/g, "");
-  const stored = `${randomBytes(12).toString("hex")}${safeExt}`;
-  const fullPath = `${dir}/${stored}`;
-  const buf = Buffer.from(await file.arrayBuffer());
-  await writeFile(fullPath, buf);
+  const storagePath = await saveDocument({
+    submissionUuid,
+    filename: file.name,
+    contentType: file.type || "application/octet-stream",
+    bytes: Buffer.from(await file.arrayBuffer()),
+  });
 
   await db.submissionDocument.create({
     data: {
@@ -44,7 +45,7 @@ export async function uploadSubmissionDocument(formData: FormData): Promise<void
       filename: file.name,
       mimeType: file.type || "application/octet-stream",
       sizeBytes: file.size,
-      storagePath: `${submissionUuid}/${stored}`,
+      storagePath,
       uploadedById: ctx.user.id,
     },
   });
@@ -62,12 +63,7 @@ export async function deleteSubmissionDocument(id: number): Promise<void> {
   });
   if (!doc) throw new Error("Document not found");
 
-  // Best-effort file deletion (ignore if it's already gone).
-  try {
-    await unlink(fullStoragePath(doc.storagePath));
-  } catch {
-    // ignore
-  }
+  await deleteDocument(doc.storagePath);
 
   await db.submissionDocument.delete({ where: { id: doc.id } });
   revalidatePath(`/submissions/${doc.submission.uuid}`);

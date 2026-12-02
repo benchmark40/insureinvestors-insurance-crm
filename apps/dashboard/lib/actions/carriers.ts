@@ -1,6 +1,5 @@
 "use server";
 
-import { readFile } from "node:fs/promises";
 import { revalidatePath } from "next/cache";
 
 import { db } from "@insureinvestorsv2/db";
@@ -9,7 +8,7 @@ import { requireAuth } from "@/lib/require-auth";
 import { CONFIGURED_ASCEND_CARRIER_IDS } from "@/lib/configured-carriers";
 import { sendMailViaGraph } from "@/lib/email/graph";
 import { renderFormToBuffer, type FormType } from "@/lib/pdf/render";
-import { fullStoragePath } from "@/lib/uploads";
+import { readDocumentBytes } from "@insureinvestorsv2/lib/src/storage";
 
 // Microsoft Graph rejects sendMail payloads over ~4MB total. Cap conservatively.
 const ATTACHMENT_TOTAL_LIMIT = 3 * 1024 * 1024;
@@ -154,7 +153,7 @@ export async function sendSubmissionToCarriers(
       select: { filename: true, mimeType: true, sizeBytes: true, storagePath: true },
     });
     for (const d of docs) {
-      const bytes = await readFile(fullStoragePath(d.storagePath));
+      const bytes = await readDocumentBytes(d.storagePath);
       totalBytes += bytes.byteLength;
       attachments.push({
         filename: d.filename,

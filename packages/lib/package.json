@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@insureinvestorsv2/db": "workspace:*",
+    "@vercel/blob": "2.8.2",
     "zod": "^4"
   },
   "devDependencies": {
