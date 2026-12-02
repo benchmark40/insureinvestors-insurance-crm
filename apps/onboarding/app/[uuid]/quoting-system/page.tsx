@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 
 import { PolicySetupForm } from "@/components/portfolio/policy-setup-form";
 import { PortfolioShell } from "@/components/portfolio/shell";
+import { getUploadMode, listClientDocuments } from "@/lib/actions/documents";
 import { getSubmissionByUuid } from "@/lib/actions/submissions";
 
 export default async function QuotingSystemPage({
@@ -12,6 +13,10 @@ export default async function QuotingSystemPage({
   const { uuid } = await params;
   const submission = await getSubmissionByUuid(uuid);
   if (!submission) notFound();
+  const [uploadMode, documents] = await Promise.all([
+    getUploadMode(),
+    listClientDocuments(submission.uuid),
+  ]);
 
   return (
     <PortfolioShell wide startOver>
@@ -32,6 +37,8 @@ export default async function QuotingSystemPage({
             ? (submission.targetEffectiveDate.toISOString().split("T")[0] ?? null)
             : null,
         }}
+        uploadMode={uploadMode}
+        documents={documents}
       />
     </PortfolioShell>
   );

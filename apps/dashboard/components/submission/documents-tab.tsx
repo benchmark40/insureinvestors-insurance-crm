@@ -223,7 +223,7 @@ function UploadSection({
               : "Drop files here, or click to browse"}
         </p>
         <p className="text-muted-foreground text-xs">
-          Up to 20MB each · PDF / Office docs / images
+          Up to 4 MB each · PDF / Office docs / images
         </p>
       </div>
 

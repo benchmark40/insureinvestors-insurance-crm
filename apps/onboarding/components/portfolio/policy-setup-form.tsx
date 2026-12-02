@@ -14,8 +14,15 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { upload } from "@vercel/blob/client";
 
 import { updateCustomer } from "@/lib/actions/customers";
+import {
+  recordClientDocument,
+  uploadClientDocumentLocal,
+  type ClientDocument,
+  type UploadMode,
+} from "@/lib/actions/documents";
 import { updateSubmission } from "@/lib/actions/submissions";
 
 import { Btn, Field, Icon, TextInput } from "./bm-ui";
@@ -77,9 +84,24 @@ type Props = {
     locations: number;
     targetEffectiveDate: string | null;
   };
+  /** How ACORD/SOV uploads are stored on this deployment. */
+  uploadMode: UploadMode;
+  /** Files the client already attached to this submission. */
+  documents: ClientDocument[];
 };
 
-export function PolicySetupForm({ submissionUuid, customer, submission }: Props) {
+const MAX_UPLOAD_BYTES = 25 * 1024 * 1024; // direct-to-Blob limit
+const MAX_LOCAL_BYTES = 4 * 1024 * 1024; // local-dev fallback limit
+const fmtSize = (n: number) =>
+  n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+
+export function PolicySetupForm({
+  submissionUuid,
+  customer,
+  submission,
+  uploadMode,
+  documents,
+}: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [saving, setSaving] = useState(false);
@@ -96,7 +118,8 @@ export function PolicySetupForm({ submissionUuid, customer, submission }: Props)
   const [company, setCompany] = useState(customer.businessName);
   const [email, setEmail] = useState(customer.email);
   const [startDate, setStartDate] = useState(submission.targetEffectiveDate ?? "");
-  const [importedName, setImportedName] = useState("");
+  const [attached, setAttached] = useState<ClientDocument[]>(documents);
+  const [uploading, setUploading] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const isCompany = customerType === "company";
@@ -141,11 +164,54 @@ export function PolicySetupForm({ submissionUuid, customer, submission }: Props)
 
   const setLoc = (n: number) => setLocations(Math.max(1, n));
 
-  function pickFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files && e.target.files[0];
+  async function pickFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const input = e.target;
+    const f = input.files && input.files[0];
+    input.value = ""; // allow re-picking the same file after an error
     if (!f) return;
-    setImportedName(f.name);
-    toast.success("Attached — your advisor will review the schedule");
+
+    if (uploadMode === "unavailable") {
+      toast.error(
+        "File upload isn't available right now. Please email the schedule to your advisor.",
+      );
+      return;
+    }
+    const limit = uploadMode === "blob" ? MAX_UPLOAD_BYTES : MAX_LOCAL_BYTES;
+    if (f.size > limit) {
+      toast.error(`That file is over ${fmtSize(limit)}. Please email it to your advisor instead.`);
+      return;
+    }
+
+    setUploading(f.name);
+    try {
+      let doc: ClientDocument;
+      if (uploadMode === "blob") {
+        const safeName = f.name.replace(/[^A-Za-z0-9._-]+/g, "_").slice(-120) || "upload";
+        const blob = await upload(`submissions/${submissionUuid}/${safeName}`, f, {
+          access: "private",
+          handleUploadUrl: "/api/documents/upload",
+          clientPayload: JSON.stringify({ submissionUuid }),
+          multipart: f.size > 5 * 1024 * 1024,
+        });
+        doc = await recordClientDocument(submissionUuid, blob.pathname, f.name);
+      } else {
+        const fd = new FormData();
+        fd.set("submissionUuid", submissionUuid);
+        fd.set("file", f);
+        doc = await uploadClientDocumentLocal(fd);
+      }
+      setAttached((cur) => (cur.some((d) => d.id === doc.id) ? cur : [...cur, doc]));
+      toast.success("Uploaded — your advisor will review it");
+    } catch (err) {
+      console.error(err);
+      toast.error(
+        err instanceof Error && err.message
+          ? `Couldn't upload ${f.name}: ${err.message}`
+          : `Couldn't upload ${f.name}. Please try again or email it to your advisor.`,
+      );
+    } finally {
+      setUploading(null);
+    }
   }
 
   function onNext() {
@@ -251,10 +317,12 @@ export function PolicySetupForm({ submissionUuid, customer, submission }: Props)
             <button
               type="button"
               className="uploadbtn"
+              disabled={!!uploading}
+              aria-busy={!!uploading}
               onClick={() => fileRef.current && fileRef.current.click()}
             >
               <Icon name="upload" size={17} />
-              Upload ACORD application or SOV
+              {uploading ? `Uploading ${uploading}…` : "Upload ACORD application or SOV"}
             </button>
             <span className="uploadwrap__hint">
               Optional — your advisor will read the schedule and pre-fill each
@@ -262,17 +330,17 @@ export function PolicySetupForm({ submissionUuid, customer, submission }: Props)
             </span>
           </div>
         </div>
-        {importedName && (
-          <div className="imported">
+        {attached.map((d) => (
+          <div className="imported" key={d.id}>
             <span className="imported__ic">
               <Icon name="check" size={14} stroke={3} />
             </span>
             <div>
-              <b>{importedName}</b>
-              <em>Attached — your advisor will review it</em>
+              <b>{d.filename}</b>
+              <em>Uploaded · {fmtSize(d.sizeBytes)} — your advisor will review it</em>
             </div>
           </div>
-        )}
+        ))}
       </section>
 
       <section className="qsection">
