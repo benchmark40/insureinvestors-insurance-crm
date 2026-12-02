@@ -35,6 +35,9 @@ type Summary = {
   policiesCreated: number;
   policiesUpdated: number;
   policiesSkipped: number;
+  locationsCreated: number;
+  locationsUpdated: number;
+  locationsSkipped: number;
   rowsSkipped: number;
   newCarriers: string[];
   unmatchedProducers: [string, number][];
@@ -50,6 +53,7 @@ function summarize(results: ChunkResult[]): Summary {
   const assigned = new Map<string, number>();
   const s = {
     rows: 0, policiesCreated: 0, policiesUpdated: 0, policiesSkipped: 0, rowsSkipped: 0,
+    locationsCreated: 0, locationsUpdated: 0, locationsSkipped: 0,
     issues: [] as Summary["issues"],
   };
   for (const r of results) {
@@ -63,6 +67,9 @@ function summarize(results: ChunkResult[]): Summary {
     s.policiesUpdated += r.policiesUpdated;
     s.policiesSkipped += r.policiesSkipped;
     s.rowsSkipped += r.rowsSkipped;
+    s.locationsCreated += r.locationsCreated;
+    s.locationsUpdated += r.locationsUpdated;
+    s.locationsSkipped += r.locationsSkipped;
     if (s.issues.length < 200) s.issues.push(...r.issues.slice(0, 200 - s.issues.length));
   }
   return {
@@ -166,9 +173,11 @@ export function ImportWizard({ team }: { team: string[] }) {
         <h3 className="text-base font-semibold">1. Choose the export</h3>
         <p className="text-muted-foreground text-sm">
           In AMS360, run a customer or policy report (for example <b>Active Clients</b> or{" "}
-          <b>Policy Expiration</b>) and save it as Excel or CSV. One row per customer, or one row
-          per policy with the customer columns repeated, both work. Import the list without
-          premiums first, then a report with premiums: matching records are updated, not duplicated.
+          <b>Policy Expiration</b>, or <b>Policy Locations</b> for insured addresses) and save it as Excel
+          or CSV. One row per customer, or one row
+          per policy with the customer columns repeated, both work. Import the policy list
+          first, then reports that add to it (premiums, locations): matching records are updated, not
+          duplicated.
         </p>
         <input
           ref={fileRef}
@@ -219,7 +228,7 @@ export function ImportWizard({ team }: { team: string[] }) {
               imported” to leave it alone.
             </p>
             <div className="grid gap-x-8 gap-y-2 lg:grid-cols-2">
-              {(["Customer", "Policy"] as const).map((group) => (
+              {(["Customer", "Policy", "Location"] as const).map((group) => (
                 <div key={group} className="overflow-hidden rounded-lg border">
                   <div className="bg-muted/50 border-b px-3 py-2 text-sm font-medium">{group}</div>
                   <div className="divide-y">
@@ -362,10 +371,17 @@ function ResultPanel({
         <Stat label={isDone ? "Customers updated" : "Existing customers updated"} value={s.customersUpdated} />
         <Stat label={isDone ? "Policies added" : "New policies"} value={s.policiesCreated} />
         <Stat label={isDone ? "Policies updated" : "Existing policies updated"} value={s.policiesUpdated} />
+        {(s.locationsCreated > 0 || s.locationsUpdated > 0) && (
+          <>
+            <Stat label={isDone ? "Locations added" : "New locations"} value={s.locationsCreated} />
+            <Stat label={isDone ? "Locations updated" : "Existing locations updated"} value={s.locationsUpdated} />
+          </>
+        )}
       </div>
       <ul className="text-muted-foreground list-inside list-disc space-y-1 text-sm">
         {s.rowsSkipped > 0 && <li>{s.rowsSkipped.toLocaleString()} rows skipped (prospects/suspects without a policy, or no customer name).</li>}
         {s.policiesSkipped > 0 && <li>{s.policiesSkipped.toLocaleString()} policies skipped (quotes, not taken, or missing date/carrier).</li>}
+        {s.locationsSkipped > 0 && <li>{s.locationsSkipped.toLocaleString()} locations skipped because their policy isn&apos;t in the dashboard yet. Import the policy list (e.g. Active Clients) first, then this file again.</li>}
         {s.newCarriers.length > 0 && <li>{s.newCarriers.length} carriers {isDone ? "were" : "will be"} added to your Carriers list.</li>}
       </ul>
 

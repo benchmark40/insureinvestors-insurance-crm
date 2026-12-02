@@ -191,6 +191,53 @@ export default async function PolicyDetailPage({
 
         <Card>
           <CardHeader>
+            <CardTitle>Locations</CardTitle>
+            <CardDescription>
+              Insured properties on this policy.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="p-0">
+            {policy.locations.length > 0 ? (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-16">#</TableHead>
+                    <TableHead>Address</TableHead>
+                    <TableHead>Named insured</TableHead>
+                    <TableHead className="text-right">Buildings</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {policy.locations.map((l) => (
+                    <TableRow key={l.id}>
+                      <TableCell className="tabular-nums">{l.locationNumber}</TableCell>
+                      <TableCell>
+                        <div className="text-sm">
+                          {[l.addressLine1, l.addressLine2].filter(Boolean).join(", ") || "—"}
+                        </div>
+                        <div className="text-muted-foreground text-xs">
+                          {[l.city, [l.state, l.zipCode].filter(Boolean).join(" ")]
+                            .filter(Boolean)
+                            .join(", ")}
+                          {l.county && ` · ${l.county} County`}
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-sm">{l.namedInsured || "—"}</TableCell>
+                      <TableCell className="text-right tabular-nums">{l.buildings.length}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            ) : (
+              <p className="text-muted-foreground p-6 text-sm">
+                No locations on this policy yet.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
             <CardTitle>Transaction history</CardTitle>
             <CardDescription>
               Every change to this policy is a row here.

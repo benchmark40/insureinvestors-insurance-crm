@@ -32,12 +32,20 @@ export type FieldKey =
   | "effectiveDate"
   | "expirationDate"
   | "premium"
-  | "status";
+  | "status"
+  | "locationNumber"
+  | "locationAddress1"
+  | "locationAddress2"
+  | "locationCity"
+  | "locationState"
+  | "locationZip"
+  | "locationCounty"
+  | "locationNamedInsured";
 
 export type FieldDef = {
   key: FieldKey;
   label: string;
-  group: "Customer" | "Policy";
+  group: "Customer" | "Policy" | "Location";
   /** Normalized header names that map to this field, best match first. */
   aliases: string[];
   hint?: string;
@@ -82,6 +90,17 @@ export const FIELDS: FieldDef[] = [
     aliases: ["policyfulltermpremium", "fulltermpremium", "writtenpolicypremium", "premium", "annualpremium", "writtenpremium", "totalpremium", "policypremium", "totalbilledpremiumforpolicyterm", "estimatedpremium"] },
   { key: "status", label: "Policy status", group: "Policy", hint: "Quote and Not taken rows are skipped; Cancelled, Renewed and Rewritten are kept as history.",
     aliases: ["policystatus", "status", "polstatus"] },
+  { key: "locationNumber", label: "Location #", group: "Location", hint: "Keeps each location distinct on a policy. Without it, locations are matched by street address.",
+    aliases: ["locationnumber", "locationno", "locno", "locnumber", "premisesnumber"] },
+  { key: "locationAddress1", label: "Location address", group: "Location", hint: "The insured property. A full \"123 Main St, Houston, TX 77002\" string is split up automatically.",
+    aliases: ["locationaddress1", "locationaddress", "locationstreet", "riskaddress", "riskaddress1", "risklocation", "propertyaddress", "propertyaddress1", "premisesaddress", "insuredlocation"] },
+  { key: "locationAddress2", label: "Location address 2", group: "Location", aliases: ["locationaddress2", "riskaddress2", "propertyaddress2"] },
+  { key: "locationCity", label: "Location city", group: "Location", aliases: ["locationcity", "riskcity", "propertycity", "premisescity"] },
+  { key: "locationState", label: "Location state", group: "Location", aliases: ["locationstate", "riskstate", "propertystate", "premisesstate"] },
+  { key: "locationZip", label: "Location ZIP", group: "Location", aliases: ["locationzipcode", "locationzip", "riskzip", "riskzipcode", "propertyzip", "propertyzipcode", "premiseszip"] },
+  { key: "locationCounty", label: "Location county", group: "Location", aliases: ["locationcounty", "riskcounty", "propertycounty"] },
+  { key: "locationNamedInsured", label: "Named insured at location", group: "Location",
+    aliases: ["locationnamedinsured", "policyfirstnamedinsured", "firstnamedinsured"] },
 ];
 
 export type Mapping = Partial<Record<FieldKey, number>>;

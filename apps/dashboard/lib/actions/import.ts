@@ -48,6 +48,9 @@ export type ChunkResult = {
   policiesCreated: number;
   policiesUpdated: number;
   policiesSkipped: number;
+  locationsCreated: number;
+  locationsUpdated: number;
+  locationsSkipped: number;
   rowsSkipped: number;
   newCarriers: string[];
   unmatchedProducers: Record<string, number>;
@@ -86,6 +89,9 @@ export async function importChunk(input: {
     policiesCreated: 0,
     policiesUpdated: 0,
     policiesSkipped: 0,
+    locationsCreated: 0,
+    locationsUpdated: 0,
+    locationsSkipped: 0,
     rowsSkipped: 0,
     newCarriers: [],
     unmatchedProducers: {},
@@ -177,6 +183,20 @@ export async function importChunk(input: {
         hasLines: p._count.linesOfBusiness > 0,
       }));
       policyCache.set(customerId, list);
+    }
+    return list;
+  }
+
+  const touchedPolicies = new Set<string>();
+  const locationCache = new Map<number, { id: number; locationNumber: number; addressLine1: string }[]>();
+  async function locationsFor(policyId: number) {
+    let list = locationCache.get(policyId);
+    if (!list) {
+      list = await db.location.findMany({
+        where: { policyId },
+        select: { id: true, locationNumber: true, addressLine1: true },
+      });
+      locationCache.set(policyId, list);
     }
     return list;
   }
@@ -280,90 +300,140 @@ export async function importChunk(input: {
       issue(r.line, `Policy ${r.policyNumber ?? ""}: missing or unreadable effective date`);
       continue;
     }
-    if (!r.carrier) {
-      res.policiesSkipped++;
-      issue(r.line, `Policy ${r.policyNumber ?? ""}: no carrier`);
-      continue;
-    }
-    const ck = carrierKey(r.carrier);
-    let carrierId = carrierByKey.get(ck);
-    if (carrierId === undefined) {
-      if (!options.createCarriers) {
-        res.policiesSkipped++;
-        issue(r.line, `Carrier not found: ${r.carrier}`);
-        continue;
-      }
-      res.newCarriers.push(r.carrier);
-      carrierId = dryRun
-        ? null
-        : (await db.carrier.create({ data: { name: r.carrier, kind: "carrier" }, select: { id: true } })).id;
-      carrierByKey.set(ck, carrierId);
-    }
 
     const exp = parseDate(r.expirationDate);
     const premium = parseMoney(r.premium);
     const number = cleanNumber(r.policyNumber);
-    const pKey = policyKey(number, eff, carrierId);
     const lines = parseLobs(r.lob);
-    const txnStatus = status;
+    const loc = locationFrom(r);
+    const statusText = `${IMPORT_TAG}${r.status ? ` (${r.status})` : ""}`;
 
+    // A carrier is only needed to create a policy, or to tell apart policies
+    // that have no number. A location-only file (no carrier column) attaches
+    // to policies that already exist.
+    let carrierId: number | null | undefined;
+    const resolveCarrier = async (): Promise<boolean> => {
+      if (!r.carrier) return false;
+      const ck = carrierKey(r.carrier);
+      carrierId = carrierByKey.get(ck);
+      if (carrierId === undefined) {
+        if (!options.createCarriers) return false;
+        res.newCarriers.push(r.carrier);
+        carrierId = dryRun
+          ? null
+          : (await db.carrier.create({ data: { name: r.carrier, kind: "carrier" }, select: { id: true } })).id;
+        carrierByKey.set(ck, carrierId);
+      }
+      return true;
+    };
+    if (!number && !(await resolveCarrier())) {
+      res.policiesSkipped++;
+      issue(r.line, r.carrier ? `Carrier not found: ${r.carrier}` : "Policy has no number and no carrier");
+      continue;
+    }
+
+    const pKey = policyKey(number, eff, carrierId);
     const list = cust.id ? await policiesFor(cust.id) : [];
-    const match = list.find((p) => p.key === pKey);
+    let match = list.find((p) => p.key === pKey);
+
+    const touchKey = `${cust.key}|${pKey}`;
+    const firstTouch = !touchedPolicies.has(touchKey);
+    touchedPolicies.add(touchKey);
 
     if (match) {
-      res.policiesUpdated++;
+      if (firstTouch) res.policiesUpdated++;
       if (!dryRun) {
-        await db.policy.update({
-          where: { id: match.id },
-          data: { expirationDate: exp ? toDate(exp) : undefined },
-        });
-        if (match.txnId) {
+        if (exp) {
+          await db.policy.update({ where: { id: match.id }, data: { expirationDate: toDate(exp) } });
+        }
+        if (match.txnId && (r.status || premium !== null)) {
           await db.policyTransaction.update({
             where: { id: match.txnId },
             data: {
-              status: txnStatus,
+              ...(r.status && { status, description: statusText }),
               ...(premium !== null && { premiumChange: premium }),
-              description: `${IMPORT_TAG}${r.status ? ` (${r.status})` : ""}`,
             },
           });
         }
         if (lines.length && !match.hasLines) {
           await db.policyLineOfBusiness.createMany({
-            data: lines.map((l) => ({ policyId: match.id, code: l.code, name: l.name, effectiveDate: toDate(eff) })),
+            data: lines.map((l) => ({ policyId: match!.id, code: l.code, name: l.name, effectiveDate: toDate(eff) })),
           });
           match.hasLines = true;
         }
       }
-      continue;
-    }
-
-    res.policiesCreated++;
-    if (!dryRun && cust.id && carrierId) {
-      const p = await db.policy.create({
-        data: {
-          customerId: cust.id,
-          carrierId,
-          policyNumber: number,
-          inceptionDate: toDate(eff),
-          expirationDate: exp ? toDate(exp) : addYear(eff),
-          transactions: {
-            create: {
-              transactionType: "new_business",
-              status: txnStatus,
-              effectiveDate: toDate(eff),
-              premiumChange: premium ?? 0,
-              description: `${IMPORT_TAG}${r.status ? ` (${r.status})` : ""}`,
-              enteredById: ctx.user.id,
+    } else {
+      if (carrierId === undefined && !(await resolveCarrier())) {
+        res.policiesSkipped++;
+        if (loc) {
+          res.locationsSkipped++;
+          issue(r.line, `Policy ${number || "(no number)"} isn't in the dashboard yet. Import the policy list first, then this file.`);
+        } else {
+          issue(r.line, r.carrier ? `Carrier not found: ${r.carrier}` : `Policy ${number}: no carrier`);
+        }
+        continue;
+      }
+      if (firstTouch) res.policiesCreated++;
+      if (!dryRun && cust.id && carrierId) {
+        const p = await db.policy.create({
+          data: {
+            customerId: cust.id,
+            carrierId,
+            policyNumber: number,
+            inceptionDate: toDate(eff),
+            expirationDate: exp ? toDate(exp) : addYear(eff),
+            transactions: {
+              create: {
+                transactionType: "new_business",
+                status,
+                effectiveDate: toDate(eff),
+                premiumChange: premium ?? 0,
+                description: statusText,
+                enteredById: ctx.user.id,
+              },
+            },
+            linesOfBusiness: {
+              create: lines.map((l) => ({ code: l.code, name: l.name, effectiveDate: toDate(eff) })),
             },
           },
-          linesOfBusiness: {
-            create: lines.map((l) => ({ code: l.code, name: l.name, effectiveDate: toDate(eff) })),
-          },
-        },
-        select: { id: true, transactions: { select: { id: true } } },
-      });
-      list.push({ id: p.id, key: pKey, txnId: p.transactions[0]?.id ?? null, hasLines: lines.length > 0 });
-      if (cust.id) policyCache.set(cust.id, list);
+          select: { id: true, transactions: { select: { id: true } } },
+        });
+        match = { id: p.id, key: pKey, txnId: p.transactions[0]?.id ?? null, hasLines: lines.length > 0 };
+        list.push(match);
+        if (cust.id) policyCache.set(cust.id, list);
+      }
+    }
+
+    /* location on that policy */
+    if (!loc) continue;
+    if (!match) {
+      // dry run of a brand-new policy: it would get this location
+      res.locationsCreated++;
+      continue;
+    }
+    const locs = await locationsFor(match.id);
+    const existingLoc = locs.find((l) =>
+      loc.locationNumber !== null
+        ? l.locationNumber === loc.locationNumber
+        : nameKey(l.addressLine1) === nameKey(loc.addressLine1),
+    );
+    if (existingLoc) {
+      res.locationsUpdated++;
+      if (!dryRun) {
+        await db.location.update({ where: { id: existingLoc.id }, data: loc.data });
+      }
+    } else {
+      res.locationsCreated++;
+      const nextNumber = loc.locationNumber ?? Math.max(0, ...locs.map((l) => l.locationNumber)) + 1;
+      if (!dryRun) {
+        const created = await db.location.create({
+          data: { policyId: match.id, locationNumber: nextNumber, ...loc.data },
+          select: { id: true },
+        });
+        locs.push({ id: created.id, locationNumber: nextNumber, addressLine1: loc.data.addressLine1 ?? "" });
+      } else {
+        locs.push({ id: -1, locationNumber: nextNumber, addressLine1: loc.data.addressLine1 ?? "" });
+      }
     }
   }
 
@@ -373,6 +443,53 @@ export async function importChunk(input: {
 
 function policyKey(number: string, effIso: string, carrierId: number | null | undefined): string {
   return number ? `${number.toUpperCase()}|${effIso}` : `|${effIso}|${carrierId ?? "new"}`;
+}
+
+/**
+ * Location columns → Location data. A single "Risk Location" string such as
+ * "123 Main St, Houston, TX 77002" is split into its parts.
+ */
+function locationFrom(r: ImportRow): {
+  locationNumber: number | null;
+  addressLine1: string;
+  data: {
+    addressLine1?: string;
+    addressLine2?: string;
+    city?: string;
+    state?: string;
+    zipCode?: string;
+    county?: string;
+    namedInsured?: string;
+  };
+} | null {
+  let a1 = r.locationAddress1?.trim() ?? "";
+  let city = r.locationCity?.trim() ?? "";
+  let state = r.locationState?.trim() ?? "";
+  let zip = r.locationZip?.trim() ?? "";
+  if (a1 && !city && !state && a1.includes(",")) {
+    const m = a1.match(/^(.+?),\s*([^,]+?),\s*([A-Za-z]{2})\s*(\d{5}(?:-\d{4})?)?\s*$/);
+    if (m) {
+      a1 = m[1]!.trim();
+      city = m[2]!.trim();
+      state = m[3]!.toUpperCase();
+      zip = m[4] ?? zip;
+    }
+  }
+  if (!a1 && !city) return null;
+  const n = r.locationNumber ? parseInt(r.locationNumber, 10) : NaN;
+  return {
+    locationNumber: Number.isFinite(n) && n > 0 ? n : null,
+    addressLine1: a1,
+    data: {
+      ...(a1 && { addressLine1: a1 }),
+      ...(r.locationAddress2 && { addressLine2: r.locationAddress2 }),
+      ...(city && { city }),
+      ...(state && { state }),
+      ...(zip && { zipCode: zip }),
+      ...(r.locationCounty && { county: r.locationCounty }),
+      ...(r.locationNamedInsured && { namedInsured: r.locationNamedInsured }),
+    },
+  };
 }
 
 /** Team members the import can assign accounts to (for the page's summary). */
