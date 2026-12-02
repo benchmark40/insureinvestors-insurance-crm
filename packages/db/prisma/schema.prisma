@@ -60,6 +60,7 @@ model User {
   claimsReported        Claim[]
   documentsUploaded     SubmissionDocument[]
   proposalsCreated      Proposal[]          @relation("ProposalCreatedBy")
+  signatureEnvelopesSent SignatureEnvelope[] @relation("SignatureEnvelopeCreatedBy")
 }
 
 model Session {
@@ -347,6 +348,7 @@ model Submission {
   glClassifications   SubmissionGLClassification[]
   optionalCoverages   SubmissionOptionalCoverage[]
   documents           SubmissionDocument[]
+  signatureEnvelopes  SignatureEnvelope[]
 
   @@index([customerId])
   @@index([status])
@@ -768,6 +770,7 @@ model Proposal {
   updatedAt   DateTime @updatedAt
 
   quotes ProposalQuote[]
+  signatureEnvelopes SignatureEnvelope[]
 
   @@index([submissionId])
   @@index([customerId])
@@ -794,6 +797,61 @@ model ProposalQuote {
   @@unique([proposalId, carrierQuoteId])
   @@index([proposalId])
   @@index([carrierQuoteId])
+}
+
+// =============================================================================
+// E-signature — application/forms sent to the insured for signing at bind
+// =============================================================================
+
+enum SignatureEnvelopeStatus {
+  created
+  sent
+  delivered
+  completed
+  declined
+  voided
+}
+
+/// One e-signature envelope (DocuSign) sent to the insured while binding a
+/// submission. Status follows DocuSign Connect; the signed PDFs are saved as
+/// SubmissionDocument rows and listed in signedDocuments.
+model SignatureEnvelope {
+  id           Int        @id @default(autoincrement())
+  uuid         String     @unique @default(uuid())
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  submissionId Int
+  proposal     Proposal?  @relation(fields: [proposalId], references: [id], onDelete: SetNull)
+  proposalId   Int?
+
+  /// "docusign", or "simulated" for local development without DocuSign keys.
+  provider   String                  @default("docusign")
+  /// The provider's envelope id. Connect webhooks look envelopes up by it.
+  envelopeId String                  @unique
+  status     SignatureEnvelopeStatus @default(sent)
+
+  signerName  String @default("")
+  signerEmail String @default("")
+
+  /// Documents in the envelope, in order: [{ documentId, key, name }].
+  documents       Json @default("[]")
+  /// Signed copies saved on the submission: [{ submissionDocumentId, name }].
+  signedDocuments Json @default("[]")
+
+  sentAt        DateTime?
+  deliveredAt   DateTime?
+  completedAt   DateTime?
+  declinedAt    DateTime?
+  voidedAt      DateTime?
+  statusMessage String    @default("")
+
+  createdBy   User?   @relation("SignatureEnvelopeCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdById String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([submissionId])
+  @@index([proposalId])
 }
 
 // =============================================================================
