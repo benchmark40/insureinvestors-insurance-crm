@@ -22,7 +22,15 @@ import {
   uploadClientDocumentLocal,
   type ClientDocument,
   type UploadMode,
+  type UploadResult,
 } from "@/lib/actions/documents";
+import {
+  ALLOWED_EXT,
+  CLIENT_FOLDER,
+  MAX_CLIENT_FILES,
+  MAX_LOCAL_BYTES,
+  MAX_UPLOAD_BYTES,
+} from "@/lib/document-limits";
 import { updateSubmission } from "@/lib/actions/submissions";
 
 import { Btn, Field, Icon, TextInput } from "./bm-ui";
@@ -90,8 +98,6 @@ type Props = {
   documents: ClientDocument[];
 };
 
-const MAX_UPLOAD_BYTES = 25 * 1024 * 1024; // direct-to-Blob limit
-const MAX_LOCAL_BYTES = 4 * 1024 * 1024; // local-dev fallback limit
 const fmtSize = (n: number) =>
   n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
 
@@ -182,33 +188,53 @@ export function PolicySetupForm({
       return;
     }
 
+    if (!ALLOWED_EXT.test(f.name)) {
+      toast.error("Upload a PDF, Excel or CSV file.");
+      return;
+    }
+    if (attached.length >= MAX_CLIENT_FILES) {
+      toast.error(`You can attach up to ${MAX_CLIENT_FILES} files to a quote.`);
+      return;
+    }
+
+    const fail = (reason?: string) =>
+      toast.error(
+        `Couldn't upload ${f.name}${reason ? `: ${reason}` : ""}. Please try again or email it to your advisor.`,
+      );
+
     setUploading(f.name);
     try {
-      let doc: ClientDocument;
+      let result: UploadResult;
       if (uploadMode === "blob") {
         const safeName = f.name.replace(/[^A-Za-z0-9._-]+/g, "_").slice(-120) || "upload";
-        const blob = await upload(`submissions/${submissionUuid}/${safeName}`, f, {
-          access: "private",
-          handleUploadUrl: "/api/documents/upload",
-          clientPayload: JSON.stringify({ submissionUuid }),
-          multipart: f.size > 5 * 1024 * 1024,
-        });
-        doc = await recordClientDocument(submissionUuid, blob.pathname, f.name);
+        const blob = await upload(
+          `submissions/${submissionUuid}/${CLIENT_FOLDER}/${safeName}`,
+          f,
+          {
+            access: "private",
+            handleUploadUrl: "/api/documents/upload",
+            clientPayload: JSON.stringify({ submissionUuid }),
+            multipart: f.size > 5 * 1024 * 1024,
+          },
+        );
+        result = await recordClientDocument(submissionUuid, blob.pathname, f.name);
       } else {
         const fd = new FormData();
         fd.set("submissionUuid", submissionUuid);
         fd.set("file", f);
-        doc = await uploadClientDocumentLocal(fd);
+        result = await uploadClientDocumentLocal(fd);
       }
+      if (!result.ok) {
+        fail(result.error.replace(/\.$/, ""));
+        return;
+      }
+      const doc = result.doc;
       setAttached((cur) => (cur.some((d) => d.id === doc.id) ? cur : [...cur, doc]));
       toast.success("Uploaded — your advisor will review it");
     } catch (err) {
+      // Network / storage errors (the Blob client surfaces token refusals here).
       console.error(err);
-      toast.error(
-        err instanceof Error && err.message
-          ? `Couldn't upload ${f.name}: ${err.message}`
-          : `Couldn't upload ${f.name}. Please try again or email it to your advisor.`,
-      );
+      fail();
     } finally {
       setUploading(null);
     }

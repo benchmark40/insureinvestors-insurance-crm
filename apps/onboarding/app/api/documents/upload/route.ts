@@ -7,23 +7,23 @@ import {
   submissionBlobPrefix,
 } from "@insureinvestorsv2/lib/src/storage";
 
+import {
+  ALLOWED_TYPES,
+  CLIENT_FOLDER,
+  CLIENT_PATH_MARKER,
+  MAX_CLIENT_FILES,
+  MAX_UPLOAD_BYTES,
+} from "@/lib/document-limits";
+
 /**
  * Issues short-lived client tokens so the browser can upload an ACORD
  * application / SOV straight to the PRIVATE Vercel Blob store (bypassing the
  * ~4.5 MB function body limit). The token is scoped to this submission's
- * folder, to document types, and to MAX_BYTES. The upload is then recorded by
- * the recordClientDocument server action — no webhook needed.
+ * client folder, to document types and to MAX_UPLOAD_BYTES, and is refused
+ * once the submission has MAX_CLIENT_FILES client uploads — so the cap is
+ * enforced before any bytes are stored. The upload is then recorded by the
+ * recordClientDocument server action (no webhook needed).
  */
-
-const MAX_BYTES = 25 * 1024 * 1024;
-// Keep in sync with lib/actions/documents.ts.
-const ALLOWED_TYPES = [
-  "application/pdf",
-  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-  "application/vnd.ms-excel",
-  "text/csv",
-];
-
 export async function POST(request: Request): Promise<NextResponse> {
   if (!blobStorageEnabled()) {
     return NextResponse.json({ error: "Document storage is not configured" }, { status: 503 });
@@ -42,13 +42,19 @@ export async function POST(request: Request): Promise<NextResponse> {
           where: { uuid: submissionUuid },
           select: { id: true },
         });
-        if (!sub) throw new Error("Submission not found");
-        if (!pathname.startsWith(submissionBlobPrefix(submissionUuid))) {
+        if (!sub) throw new Error("This quote could not be found.");
+        if (!pathname.startsWith(`${submissionBlobPrefix(submissionUuid)}${CLIENT_FOLDER}/`)) {
           throw new Error("Invalid upload path");
+        }
+        const count = await db.submissionDocument.count({
+          where: { submissionId: sub.id, storagePath: { contains: CLIENT_PATH_MARKER } },
+        });
+        if (count >= MAX_CLIENT_FILES) {
+          throw new Error(`You can attach up to ${MAX_CLIENT_FILES} files to a quote.`);
         }
         return {
           allowedContentTypes: ALLOWED_TYPES,
-          maximumSizeInBytes: MAX_BYTES,
+          maximumSizeInBytes: MAX_UPLOAD_BYTES,
           addRandomSuffix: true,
           tokenPayload: JSON.stringify({ submissionUuid }),
         };
