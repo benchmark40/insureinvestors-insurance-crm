@@ -7,12 +7,15 @@ dashboard's submission builder renders from.
   list as open (free entry allowed) instead
 - derives the 8 products that had no submission to capture from their
   closest captured sibling, flagged needsReview
+- appends the authored lines (auto, BOP, dwelling fire, workers comp,
+  umbrella) from authored-products.json, all flagged needsReview
 Run: python3 -I docs/submission-builder/build_catalog.py
 """
 import copy, json, re, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SRC = ROOT / "docs/submission-builder/products.json"
+AUTHORED = ROOT / "docs/submission-builder/authored-products.json"
 OUT = ROOT / "apps/dashboard/lib/builder/catalog.json"
 
 def slug(s):
@@ -84,6 +87,15 @@ derive("Churches and Other Houses of Worship General Liability", "General Liabil
 derive("Churches and Other Houses of Worship General Liability & Property", "Lessors Risk Only General Liability & Property", "Churches", ["GL", "PROPERTY", "PACKAGE"], class_options=CHURCH, open_class=True)
 derive("General Liability for Manufacturing", "General Liability for Lessor's Risk Only", "Manufacturing", ["GL"], class_options=[], open_class=True)
 derive("General Liability: Other Segments", "General Liability for Lessor's Risk Only", "Other", ["GL"], class_options=[], open_class=True)
+
+# Lines Benchmark writes that Pathpoint does not offer, so there was nothing to
+# capture. Authored from each line's ACORD application and ISO coverage form,
+# and flagged for underwriting review before first use.
+for p in json.load(open(AUTHORED)):
+    q = clean(copy.deepcopy(p))
+    out.append({"key": slug(p["product"]), "name": p["product"], "segment": p.get("segment", ""),
+                "baseLines": p["baseLines"], "derivedFrom": None, "needsReview": True,
+                "note": p["notes"], "sections": q["sections"]})
 
 OUT.write_text(json.dumps({"products": out}, indent=1))
 print(len(out), "products ->", OUT.relative_to(ROOT), f"{OUT.stat().st_size//1024} KB")
