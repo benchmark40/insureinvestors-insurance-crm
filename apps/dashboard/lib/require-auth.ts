@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { db } from "@insureinvestorsv2/db";
+import { db, type Prisma } from "@insureinvestorsv2/db";
 
 import { isBootstrapAdmin } from "@/lib/team/admin-emails";
 import { auth } from "@/lib/auth";
@@ -21,7 +21,8 @@ export type Role = "admin" | "agent";
  *
  * `customerWhere` is the filter every query must use for Customer rows (and
  * anything reached through a customer). Admins see the whole broker; agents
- * see only the customers assigned to them (`Customer.defaultProducerId`).
+ * see the customers they are the producer or CSR on, plus any customer with a
+ * policy where they hold a current role (see lib/actions/assignments.ts).
  */
 export async function requireAuth() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -45,9 +46,16 @@ export async function requireAuth() {
 
   const broker = user.broker;
   const role: Role = isAdmin ? "admin" : "agent";
-  const customerWhere = isAdmin
+  const customerWhere: Prisma.CustomerWhereInput = isAdmin
     ? { brokerId: broker.id }
-    : { brokerId: broker.id, defaultProducerId: user.id };
+    : {
+        brokerId: broker.id,
+        OR: [
+          { defaultProducerId: user.id },
+          { defaultCsrId: user.id },
+          { policies: { some: { roles: { some: { userId: user.id, endDate: null } } } } },
+        ],
+      };
 
   return { user, broker, role, isAdmin, customerWhere };
 }

@@ -8,15 +8,8 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { AssignAgentSelect } from "@/components/team/assign-agent-select";
+import { TransferBookDialog } from "@/components/team/bulk-assign";
+import { CustomersTable } from "@/components/team/customers-table";
 import { listAssignableAgents } from "@/lib/actions/team";
 import { listCustomers } from "@/lib/queries";
 
@@ -32,9 +25,10 @@ export default async function CustomersPage() {
       title="Customers"
       description={
         canAssign
-          ? `Every account on your broker.${unassigned ? ` ${unassigned.toLocaleString()} unassigned.` : ""} Assign each one to an agent so it shows up in their dashboard.`
+          ? `Every account on your broker.${unassigned ? ` ${unassigned.toLocaleString()} without a producer.` : ""} Tick rows (or "Select all") to assign a producer or CSR in bulk; agents see the accounts they're assigned to.`
           : "The accounts assigned to you. Submissions, policies, and claims aggregated."
       }
+      action={canAssign && agents.length > 0 ? <TransferBookDialog reps={agents} /> : undefined}
     >
       {customers.length === 0 ? (
         <div className="px-6 py-10">
@@ -51,53 +45,7 @@ export default async function CustomersPage() {
           </Empty>
         </div>
       ) : (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Email</TableHead>
-              <TableHead>Location</TableHead>
-              <TableHead>Agent</TableHead>
-              <TableHead className="text-right">Submissions</TableHead>
-              <TableHead className="text-right">Policies</TableHead>
-              <TableHead className="text-right">Claims</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {customers.map((c) => (
-              <TableRow key={c.uuid}>
-                <TableCell className="font-medium">{c.name}</TableCell>
-                <TableCell className="text-muted-foreground text-sm">
-                  {c.email || "—"}
-                </TableCell>
-                <TableCell className="text-muted-foreground text-sm">
-                  {[c.city, c.state].filter(Boolean).join(", ") || "—"}
-                </TableCell>
-                <TableCell className="text-sm">
-                  {canAssign ? (
-                    <AssignAgentSelect
-                      customerUuid={c.uuid}
-                      customerName={c.name}
-                      value={c.agentId}
-                      agents={agents}
-                    />
-                  ) : (
-                    c.agentName ?? "—"
-                  )}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {c.submissionCount}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {c.policyCount}
-                </TableCell>
-                <TableCell className="text-right tabular-nums">
-                  {c.claimCount}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <CustomersTable customers={customers} reps={agents} canAssign={canAssign} />
       )}
     </ListPage>
   );

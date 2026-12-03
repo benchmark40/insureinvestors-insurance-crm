@@ -71,7 +71,7 @@ export type SubmissionRow = Awaited<ReturnType<typeof listSubmissions>>[number];
 
 /** All policies for the current broker, newest first. */
 export async function listPolicies() {
-  const { customerWhere } = await requireAuth();
+  const { customerWhere, isAdmin } = await requireAuth();
   const rows = await db.policy.findMany({
     where: { customer: customerWhere },
     orderBy: { createdAt: "desc" },
@@ -83,11 +83,25 @@ export async function listPolicies() {
         orderBy: { effectiveDate: "desc" },
         take: 1,
       },
+      roles: {
+        where: { endDate: null, role: { in: ["producer", "csr", "account_exec"] } },
+        orderBy: { effectiveDate: "desc" },
+        include: { user: { select: { id: true, name: true, email: true } } },
+      },
     },
   });
   return rows.map((p) => {
     const txn = p.transactions[0];
+    const rep = (role: string) => {
+      const r = p.roles.find((x) => x.role === role);
+      return r ? { id: r.user.id, name: r.user.name || r.user.email } : null;
+    };
     return {
+      customerUuid: p.customer.uuid,
+      producer: rep("producer"),
+      csr: rep("csr"),
+      accountExec: rep("account_exec"),
+      canAssign: isAdmin,
       id: p.id,
       uuid: p.uuid,
       policyNumber: p.policyNumber,
@@ -133,6 +147,7 @@ export async function listCustomers() {
     orderBy: { createdAt: "desc" },
     include: {
       defaultProducer: { select: { id: true, name: true, email: true } },
+      defaultCsr: { select: { id: true, name: true, email: true } },
       _count: { select: { submissions: true, policies: true, claims: true } },
     },
   });
@@ -153,6 +168,8 @@ export async function listCustomers() {
     createdAt: c.createdAt.toISOString(),
     agentId: c.defaultProducerId,
     agentName: c.defaultProducer ? c.defaultProducer.name || c.defaultProducer.email : null,
+    csrId: c.defaultCsrId,
+    csrName: c.defaultCsr ? c.defaultCsr.name || c.defaultCsr.email : null,
     canAssign: isAdmin,
   }));
 }
