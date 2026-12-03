@@ -2,6 +2,7 @@
 
 This folder describes how Pathpoint's submission builder is structured for each product, so we can build an equivalent one. It was taken read-only from existing submissions in the agency's Pathpoint account on 2026-12-02. Only the form definitions were recorded. No client names, addresses, answers or premiums were kept. Question labels are paraphrased, not copied.
 
+- `authored-products.json` holds the lines Benchmark writes that Pathpoint does not offer, so there was no builder to capture: **Commercial Auto, Business Owners Policy, Dwelling Fire, Workers Compensation and Commercial Umbrella**. Each was authored from that line's ACORD application and ISO coverage form, in the same shape as a captured product. `build_catalog.py` appends them to the catalog flagged `needsReview`, and that flag should stay set until underwriting has signed off on the field list.
 - `products.json` has one entry per product. Each entry lists its sections, and each section lists its fields with a type, a required flag, options and `showIf` conditions.
 - **Additions to the requested schema:**
   - `group` on a field names a sub-card or sub-heading inside a section (for example `basicInfo` or `underlyingGl`).

@@ -1,0 +1,2662 @@
+[
+ {
+  "product": "Commercial Auto",
+  "baseLines": [
+   "AUTO"
+  ],
+  "segment": "Commercial Auto (any industry)",
+  "sections": [
+   {
+    "key": "generalInformation",
+    "title": "General Information",
+    "fields": [
+     {
+      "key": "namedInsured",
+      "label": "Named insured (name on policy)",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "dba",
+      "label": "DBA",
+      "type": "text",
+      "required": false
+     },
+     {
+      "key": "entityType",
+      "label": "Entity type",
+      "type": "select",
+      "required": true,
+      "options": [
+       "LLC",
+       "CO",
+       "CP",
+       "IN",
+       "IS",
+       "JV",
+       "LP",
+       "MS",
+       "PT",
+       "TE",
+       "ASLURO",
+       "Other"
+      ]
+     },
+     {
+      "key": "mailingAddress",
+      "label": "Mailing address (street, unit, city, state, ZIP)",
+      "type": "address",
+      "required": true
+     },
+     {
+      "key": "fein",
+      "label": "FEIN",
+      "type": "text",
+      "required": false
+     },
+     {
+      "key": "yearsInBusiness",
+      "label": "Years in business",
+      "type": "number",
+      "required": true
+     },
+     {
+      "key": "website",
+      "label": "Website",
+      "type": "text",
+      "required": false
+     },
+     {
+      "key": "contactName",
+      "label": "Contact name",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "contactEmail",
+      "label": "Contact email",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "contactPhone",
+      "label": "Contact phone",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "operationsDescription",
+      "label": "Description of operations",
+      "type": "textarea",
+      "required": true
+     },
+     {
+      "key": "statesOfOperation",
+      "label": "States of operation",
+      "type": "multiselect",
+      "required": true,
+      "options": [
+       "TX",
+       "LA",
+       "OK",
+       "NM",
+       "AR",
+       "Other"
+      ],
+      "openOptions": true
+     }
+    ]
+   },
+   {
+    "key": "eligibility",
+    "title": "Eligibility",
+    "fields": [
+     {
+      "key": "radiusOfOperation",
+      "label": "Furthest radius of operation",
+      "type": "select",
+      "required": true,
+      "options": [
+       "Under 50 miles",
+       "50\u2013200 miles",
+       "200\u2013500 miles",
+       "Over 500 miles"
+      ]
+     },
+     {
+      "key": "haulsHazmat",
+      "label": "Any hazardous materials hauled?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "hazmatDescription",
+      "label": "What is hauled, and under what placard?",
+      "type": "textarea",
+      "required": true,
+      "showIf": "haulsHazmat = yes"
+     },
+     {
+      "key": "passengerTransport",
+      "label": "Any passengers transported for a fee?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "vehiclesLeasedToOthers",
+      "label": "Any vehicles leased or rented to others?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "driversUnder21",
+      "label": "Any drivers under 21?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "cdlRequired",
+      "label": "Do any positions require a CDL?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "mvrsOrdered",
+      "label": "Are MVRs ordered on every driver before hire?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "writtenFleetSafety",
+      "label": "Is there a written fleet safety program?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "telematics",
+      "label": "Are telematics or dash cameras installed?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "garagedOutOfState",
+      "label": "Any vehicles garaged outside the states listed above?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "priorLosses",
+      "label": "Any losses in the last 5 years?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "lossCount",
+      "label": "Number of losses",
+      "type": "number",
+      "required": true,
+      "showIf": "priorLosses = yes"
+     },
+     {
+      "key": "lossesIncurred",
+      "label": "Total incurred (paid + reserves)",
+      "type": "currency",
+      "required": true,
+      "showIf": "priorLosses = yes"
+     },
+     {
+      "key": "lossDescription",
+      "label": "Description of each loss (date, cause, amount, open or closed)",
+      "type": "textarea",
+      "required": true,
+      "showIf": "priorLosses = yes"
+     },
+     {
+      "key": "coverageLapse",
+      "label": "Any lapse in coverage in the last 3 years?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "lapseExplanation",
+      "label": "Explain the lapse",
+      "type": "textarea",
+      "required": true,
+      "showIf": "coverageLapse = yes"
+     }
+    ]
+   },
+   {
+    "key": "vehicles",
+    "title": "Vehicles",
+    "fields": [
+     {
+      "key": "vehicleNumber",
+      "label": "Vehicle number",
+      "type": "number",
+      "required": true,
+      "group": "identification"
+     },
+     {
+      "key": "year",
+      "label": "Year",
+      "type": "number",
+      "required": true,
+      "group": "identification"
+     },
+     {
+      "key": "make",
+      "label": "Make",
+      "type": "text",
+      "required": true,
+      "group": "identification"
+     },
+     {
+      "key": "model",
+      "label": "Model",
+      "type": "text",
+      "required": true,
+      "group": "identification"
+     },
+     {
+      "key": "vin",
+      "label": "VIN",
+      "type": "text",
+      "required": true,
+      "group": "identification"
+     },
+     {
+      "key": "bodyType",
+      "label": "Body type",
+      "type": "select",
+      "required": true,
+      "options": [
+       "Private passenger",
+       "Pickup",
+       "Cargo van",
+       "Box truck",
+       "Tractor",
+       "Trailer",
+       "Dump truck",
+       "Bus",
+       "Service utility",
+       "Other"
+      ],
+      "group": "identification"
+     },
+     {
+      "key": "vehicleWeightClass",
+      "label": "Weight class (GVW)",
+      "type": "select",
+      "required": true,
+      "options": [
+       "Light (0\u201310,000 lbs)",
+       "Medium (10,001\u201320,000 lbs)",
+       "Heavy (20,001\u201345,000 lbs)",
+       "Extra-heavy (over 45,000 lbs)"
+      ],
+      "group": "identification"
+     },
+     {
+      "key": "costNew",
+      "label": "Original cost new",
+      "type": "currency",
+      "required": true,
+      "group": "valuation"
+     },
+     {
+      "key": "statedAmount",
+      "label": "Stated amount",
+      "type": "currency",
+      "required": false,
+      "group": "valuation"
+     },
+     {
+      "key": "garagingAddress",
+      "label": "Garaging address (street, unit, city, state, ZIP)",
+      "type": "address",
+      "required": true,
+      "group": "use"
+     },
+     {
+      "key": "useClass",
+      "label": "Use class",
+      "type": "select",
+      "required": true,
+      "options": [
+       "Service",
+       "Retail",
+       "Commercial"
+      ],
+      "group": "use"
+     },
+     {
+      "key": "businessUsePercent",
+      "label": "Business use %",
+      "type": "percent",
+      "required": false,
+      "group": "use"
+     },
+     {
+      "key": "radius",
+      "label": "Radius of use",
+      "type": "select",
+      "required": true,
+      "options": [
+       "Under 50 miles",
+       "50\u2013200 miles",
+       "200\u2013500 miles",
+       "Over 500 miles"
+      ],
+      "group": "use"
+     },
+     {
+      "key": "liabilityRequested",
+      "label": "Liability coverage requested?",
+      "type": "yesno",
+      "required": true,
+      "group": "coverage"
+     },
+     {
+      "key": "comprehensiveDeductible",
+      "label": "Comprehensive deductible",
+      "type": "select",
+      "required": false,
+      "options": [
+       "None",
+       "$250",
+       "$500",
+       "$1,000",
+       "$2,500",
+       "$5,000"
+      ],
+      "group": "coverage"
+     },
+     {
+      "key": "collisionDeductible",
+      "label": "Collision deductible",
+      "type": "select",
+      "required": false,
+      "options": [
+       "None",
+       "$250",
+       "$500",
+       "$1,000",
+       "$2,500",
+       "$5,000"
+      ],
+      "group": "coverage"
+     }
+    ],
+    "repeatable": true
+   },
+   {
+    "key": "drivers",
+    "title": "Drivers",
+    "fields": [
+     {
+      "key": "driverName",
+      "label": "Driver name",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "dateOfBirth",
+      "label": "Date of birth",
+      "type": "date",
+      "required": true
+     },
+     {
+      "key": "licenseNumber",
+      "label": "Driver's license number",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "licenseState",
+      "label": "License state",
+      "type": "select",
+      "required": true,
+      "options": [
+       "TX",
+       "LA",
+       "OK",
+       "NM",
+       "AR",
+       "Other"
+      ],
+      "openOptions": true
+     },
+     {
+      "key": "dateHired",
+      "label": "Date hired",
+      "type": "date",
+      "required": true
+     },
+     {
+      "key": "yearsExperience",
+      "label": "Years of commercial driving experience",
+      "type": "number",
+      "required": true
+     },
+     {
+      "key": "hasCdl",
+      "label": "Holds a CDL?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "accidentsLast3Years",
+      "label": "At-fault accidents in the last 3 years",
+      "type": "number",
+      "required": true
+     },
+     {
+      "key": "violationsLast3Years",
+      "label": "Moving violations in the last 3 years",
+      "type": "number",
+      "required": true
+     },
+     {
+      "key": "excludedDriver",
+      "label": "Driver excluded from coverage?",
+      "type": "yesno",
+      "required": false
+     }
+    ],
+    "repeatable": true
+   },
+   {
+    "key": "coverageDetails",
+    "title": "Coverage Details",
+    "fields": [
+     {
+      "key": "policyPeriod",
+      "label": "Requested policy period (effective + expiration)",
+      "type": "date",
+      "required": true
+     },
+     {
+      "key": "liabilityLimit",
+      "label": "Liability limit (combined single limit)",
+      "type": "select",
+      "required": true,
+      "options": [
+       "$300,000",
+       "$500,000",
+       "$750,000",
+       "$1,000,000",
+       "$2,000,000"
+      ]
+     },
+     {
+      "key": "medicalPayments",
+      "label": "Medical payments",
+      "type": "select",
+      "required": false,
+      "options": [
+       "None",
+       "$1,000",
+       "$2,000",
+       "$5,000",
+       "$10,000"
+      ]
+     },
+     {
+      "key": "uninsuredMotorist",
+      "label": "Uninsured / underinsured motorist",
+      "type": "select",
+      "required": false,
+      "options": [
+       "Rejected",
+       "$30,000/$60,000",
+       "$100,000/$300,000",
+       "$500,000",
+       "$1,000,000"
+      ]
+     },
+     {
+      "key": "hiredAuto",
+      "label": "Hired auto liability?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "nonOwnedAuto",
+      "label": "Non-owned auto liability?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "trailerInterchange",
+      "label": "Trailer interchange?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "trailerInterchangeLimit",
+      "label": "Trailer interchange limit",
+      "type": "currency",
+      "required": true,
+      "showIf": "trailerInterchange = yes"
+     },
+     {
+      "key": "targetPremium",
+      "label": "Expiring or target premium",
+      "type": "currency",
+      "required": false,
+      "helper": "Optional. Leave blank if there's no target premium."
+     },
+     {
+      "key": "endorsements",
+      "label": "Endorsements requested",
+      "type": "multiselect",
+      "required": false,
+      "options": [
+       "Blanket additional insured",
+       "Waiver of subrogation",
+       "Primary and non-contributory",
+       "Drive other car",
+       "Rental reimbursement",
+       "Towing and labor"
+      ],
+      "helper": "Extra premium may apply; can be added before or after binding"
+     },
+     {
+      "key": "additionalInfo",
+      "label": "Additional information",
+      "type": "textarea",
+      "required": false
+     }
+    ]
+   }
+  ],
+  "sourceSubmissionFound": true,
+  "sourceStatus": "authored",
+  "notes": "Authored from the ACORD application and ISO coverage form for this line. Pathpoint does not offer this product, so there was no builder to capture. Underwriting review required before first use."
+ },
+ {
+  "product": "Business Owners Policy",
+  "baseLines": [
+   "BOP",
+   "GL",
+   "PROPERTY"
+  ],
+  "segment": "Small business (any eligible occupancy)",
+  "sections": [
+   {
+    "key": "classOfBusiness",
+    "title": "Class of Business",
+    "fields": [
+     {
+      "key": "classCode",
+      "label": "Class code",
+      "type": "classCode",
+      "required": true
+     },
+     {
+      "key": "operationsDescription",
+      "label": "Description of operations",
+      "type": "textarea",
+      "required": true
+     }
+    ]
+   },
+   {
+    "key": "generalInformation",
+    "title": "General Information",
+    "fields": [
+     {
+      "key": "namedInsured",
+      "label": "Named insured (name on policy)",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "dba",
+      "label": "DBA",
+      "type": "text",
+      "required": false
+     },
+     {
+      "key": "entityType",
+      "label": "Entity type",
+      "type": "select",
+      "required": true,
+      "options": [
+       "LLC",
+       "CO",
+       "CP",
+       "IN",
+       "IS",
+       "JV",
+       "LP",
+       "MS",
+       "PT",
+       "TE",
+       "ASLURO",
+       "Other"
+      ]
+     },
+     {
+      "key": "mailingAddress",
+      "label": "Mailing address (street, unit, city, state, ZIP)",
+      "type": "address",
+      "required": true
+     },
+     {
+      "key": "fein",
+      "label": "FEIN",
+      "type": "text",
+      "required": false
+     },
+     {
+      "key": "yearsInBusiness",
+      "label": "Years in business",
+      "type": "number",
+      "required": true
+     },
+     {
+      "key": "website",
+      "label": "Website",
+      "type": "text",
+      "required": false
+     },
+     {
+      "key": "contactName",
+      "label": "Contact name",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "contactEmail",
+      "label": "Contact email",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "contactPhone",
+      "label": "Contact phone",
+      "type": "text",
+      "required": true
+     }
+    ]
+   },
+   {
+    "key": "eligibility",
+    "title": "Eligibility",
+    "fields": [
+     {
+      "key": "locationCount",
+      "label": "Number of locations",
+      "type": "number",
+      "required": true
+     },
+     {
+      "key": "totalSquareFeet",
+      "label": "Total square feet occupied (all locations)",
+      "type": "number",
+      "required": true
+     },
+     {
+      "key": "annualReceipts",
+      "label": "Annual gross receipts",
+      "type": "currency",
+      "required": true
+     },
+     {
+      "key": "buildingStories",
+      "label": "Tallest building \u2014 number of stories",
+      "type": "number",
+      "required": true
+     },
+     {
+      "key": "anyCooking",
+      "label": "Any cooking on premises?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "ansulSystem",
+      "label": "Cooking areas have an Ansul system and clear exits?",
+      "type": "yesno",
+      "required": true,
+      "showIf": "anyCooking = yes"
+     },
+     {
+      "key": "alcoholSales",
+      "label": "Any alcohol sold?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "alcoholPercent",
+      "label": "Alcohol as a % of receipts",
+      "type": "percent",
+      "required": true,
+      "showIf": "alcoholSales = yes"
+     },
+     {
+      "key": "habitationalExposure",
+      "label": "Any residential or habitational occupancy?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "sprinklered",
+      "label": "Are all locations fully sprinklered?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "smokeHeatDetectors",
+      "label": "Working smoke/heat detectors at all locations?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "burglarAlarm",
+      "label": "Central-station burglar alarm?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "anyVacancy",
+      "label": "Any location more than 30% vacant?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "priorLosses",
+      "label": "Any losses in the last 5 years?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "lossCount",
+      "label": "Number of losses",
+      "type": "number",
+      "required": true,
+      "showIf": "priorLosses = yes"
+     },
+     {
+      "key": "lossesIncurred",
+      "label": "Total incurred (paid + reserves)",
+      "type": "currency",
+      "required": true,
+      "showIf": "priorLosses = yes"
+     },
+     {
+      "key": "lossDescription",
+      "label": "Description of each loss (date, cause, amount, open or closed)",
+      "type": "textarea",
+      "required": true,
+      "showIf": "priorLosses = yes"
+     },
+     {
+      "key": "coverageLapse",
+      "label": "Any lapse in coverage in the last 3 years?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "lapseExplanation",
+      "label": "Explain the lapse",
+      "type": "textarea",
+      "required": true,
+      "showIf": "coverageLapse = yes"
+     }
+    ]
+   },
+   {
+    "key": "propertyDetails",
+    "title": "Property Details",
+    "fields": [
+     {
+      "key": "buildingAddress",
+      "label": "Building address (street, unit, city, state, ZIP)",
+      "type": "address",
+      "required": true,
+      "group": "basicInfo"
+     },
+     {
+      "key": "buildingName",
+      "label": "Building name",
+      "type": "text",
+      "required": false,
+      "group": "basicInfo"
+     },
+     {
+      "key": "insuredOwnsBuilding",
+      "label": "Does the insured own this building?",
+      "type": "yesno",
+      "required": true,
+      "group": "basicInfo"
+     },
+     {
+      "key": "yearBuilt",
+      "label": "Year built",
+      "type": "number",
+      "required": true,
+      "group": "construction"
+     },
+     {
+      "key": "constructionType",
+      "label": "Construction type",
+      "type": "select",
+      "required": true,
+      "options": [
+       "Frame",
+       "Joisted masonry",
+       "Non-combustible",
+       "Masonry non-combustible",
+       "Modified fire resistive",
+       "Fire resistive"
+      ],
+      "group": "construction"
+     },
+     {
+      "key": "stories",
+      "label": "Number of stories",
+      "type": "number",
+      "required": true,
+      "group": "construction"
+     },
+     {
+      "key": "squareFeet",
+      "label": "Square feet",
+      "type": "number",
+      "required": true,
+      "group": "construction"
+     },
+     {
+      "key": "protectionClass",
+      "label": "Protection class",
+      "type": "select",
+      "required": true,
+      "options": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "8B",
+       "9",
+       "10"
+      ],
+      "group": "construction"
+     },
+     {
+      "key": "roofYear",
+      "label": "Year roof last replaced",
+      "type": "number",
+      "required": true,
+      "group": "updates"
+     },
+     {
+      "key": "roofMaterial",
+      "label": "Roof material",
+      "type": "select",
+      "required": true,
+      "options": [
+       "Architectural shingle",
+       "3-tab shingle",
+       "Metal",
+       "Tile",
+       "Built-up / modified bitumen",
+       "TPO / single ply",
+       "Wood shake",
+       "Other"
+      ],
+      "group": "updates"
+     },
+     {
+      "key": "wiringYear",
+      "label": "Year wiring last updated",
+      "type": "number",
+      "required": false,
+      "group": "updates"
+     },
+     {
+      "key": "plumbingYear",
+      "label": "Year plumbing last updated",
+      "type": "number",
+      "required": false,
+      "group": "updates"
+     },
+     {
+      "key": "hvacYear",
+      "label": "Year HVAC last updated",
+      "type": "number",
+      "required": false,
+      "group": "updates"
+     },
+     {
+      "key": "buildingLimit",
+      "label": "Building limit",
+      "type": "currency",
+      "required": false,
+      "group": "limits",
+      "helper": "Leave blank if the insured does not own the building."
+     },
+     {
+      "key": "businessPersonalProperty",
+      "label": "Business personal property limit",
+      "type": "currency",
+      "required": true,
+      "group": "limits"
+     },
+     {
+      "key": "businessIncome",
+      "label": "Business income / extra expense limit",
+      "type": "currency",
+      "required": false,
+      "group": "limits"
+     },
+     {
+      "key": "valuation",
+      "label": "Valuation basis",
+      "type": "select",
+      "required": true,
+      "options": [
+       "Replacement cost",
+       "Actual cash value"
+      ],
+      "group": "limits"
+     },
+     {
+      "key": "deductible",
+      "label": "Property deductible",
+      "type": "select",
+      "required": true,
+      "options": [
+       "$500",
+       "$1,000",
+       "$2,500",
+       "$5,000",
+       "$10,000",
+       "$25,000"
+      ],
+      "group": "limits"
+     },
+     {
+      "key": "windHailDeductible",
+      "label": "Wind / hail deductible",
+      "type": "select",
+      "required": false,
+      "options": [
+       "Same as property",
+       "1%",
+       "2%",
+       "3%",
+       "5%",
+       "Excluded"
+      ],
+      "group": "limits"
+     }
+    ],
+    "repeatable": true
+   },
+   {
+    "key": "exposures",
+    "title": "Exposures",
+    "fields": [
+     {
+      "key": "annualGrossSales",
+      "label": "Annual gross sales",
+      "type": "currency",
+      "required": true
+     },
+     {
+      "key": "annualPayroll",
+      "label": "Annual payroll",
+      "type": "currency",
+      "required": true
+     },
+     {
+      "key": "fullTimeEmployees",
+      "label": "Full-time employees",
+      "type": "number",
+      "required": true
+     },
+     {
+      "key": "partTimeEmployees",
+      "label": "Part-time employees",
+      "type": "number",
+      "required": true
+     },
+     {
+      "key": "usesSubcontractors",
+      "label": "Are subcontractors used?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "subcontractorCosts",
+      "label": "Annual subcontractor costs",
+      "type": "currency",
+      "required": true,
+      "showIf": "usesSubcontractors = yes"
+     },
+     {
+      "key": "certificatesRequired",
+      "label": "Are certificates of insurance required from subcontractors?",
+      "type": "yesno",
+      "required": true,
+      "showIf": "usesSubcontractors = yes"
+     }
+    ]
+   },
+   {
+    "key": "coverageDetails",
+    "title": "Coverage Details",
+    "fields": [
+     {
+      "key": "policyPeriod",
+      "label": "Requested policy period (effective + expiration)",
+      "type": "date",
+      "required": true
+     },
+     {
+      "key": "glOccurrenceLimit",
+      "label": "General liability \u2014 each occurrence",
+      "type": "select",
+      "required": true,
+      "options": [
+       "$300,000",
+       "$500,000",
+       "$1,000,000",
+       "$2,000,000"
+      ]
+     },
+     {
+      "key": "glAggregateLimit",
+      "label": "General liability \u2014 general aggregate",
+      "type": "select",
+      "required": true,
+      "options": [
+       "$600,000",
+       "$1,000,000",
+       "$2,000,000",
+       "$4,000,000"
+      ]
+     },
+     {
+      "key": "productsAggregate",
+      "label": "Products / completed operations aggregate",
+      "type": "select",
+      "required": false,
+      "options": [
+       "Included in general aggregate",
+       "$1,000,000",
+       "$2,000,000",
+       "Excluded"
+      ]
+     },
+     {
+      "key": "equipmentBreakdown",
+      "label": "Equipment breakdown?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "hiredNonOwnedAuto",
+      "label": "Hired and non-owned auto?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "employmentPractices",
+      "label": "Employment practices liability?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "cyberLiability",
+      "label": "Cyber liability?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "terrorism",
+      "label": "Terrorism (TRIA) accepted?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "targetPremium",
+      "label": "Expiring or target premium",
+      "type": "currency",
+      "required": false,
+      "helper": "Optional. Leave blank if there's no target premium."
+     },
+     {
+      "key": "endorsements",
+      "label": "Endorsements requested",
+      "type": "multiselect",
+      "required": false,
+      "options": [
+       "Blanket additional insured",
+       "Waiver of subrogation",
+       "Primary and non-contributory",
+       "Property enhancement",
+       "Liquor liability",
+       "Spoilage"
+      ],
+      "helper": "Extra premium may apply; can be added before or after binding"
+     },
+     {
+      "key": "additionalInfo",
+      "label": "Additional information",
+      "type": "textarea",
+      "required": false
+     }
+    ]
+   }
+  ],
+  "sourceSubmissionFound": true,
+  "sourceStatus": "authored",
+  "notes": "Authored from the ACORD application and ISO coverage form for this line. Pathpoint does not offer this product, so there was no builder to capture. Underwriting review required before first use."
+ },
+ {
+  "product": "Dwelling Fire",
+  "baseLines": [
+   "DF",
+   "PROPERTY"
+  ],
+  "segment": "Residential rental and vacant dwellings",
+  "sections": [
+   {
+    "key": "generalInformation",
+    "title": "General Information",
+    "fields": [
+     {
+      "key": "namedInsured",
+      "label": "Named insured (name on policy)",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "dba",
+      "label": "DBA",
+      "type": "text",
+      "required": false
+     },
+     {
+      "key": "entityType",
+      "label": "Entity type",
+      "type": "select",
+      "required": true,
+      "options": [
+       "LLC",
+       "CO",
+       "CP",
+       "IN",
+       "IS",
+       "JV",
+       "LP",
+       "MS",
+       "PT",
+       "TE",
+       "ASLURO",
+       "Other"
+      ]
+     },
+     {
+      "key": "mailingAddress",
+      "label": "Mailing address (street, unit, city, state, ZIP)",
+      "type": "address",
+      "required": true
+     },
+     {
+      "key": "fein",
+      "label": "FEIN",
+      "type": "text",
+      "required": false
+     },
+     {
+      "key": "yearsInBusiness",
+      "label": "Years in business",
+      "type": "number",
+      "required": true
+     },
+     {
+      "key": "website",
+      "label": "Website",
+      "type": "text",
+      "required": false
+     },
+     {
+      "key": "contactName",
+      "label": "Contact name",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "contactEmail",
+      "label": "Contact email",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "contactPhone",
+      "label": "Contact phone",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "dwellingCount",
+      "label": "Number of dwellings to be scheduled",
+      "type": "number",
+      "required": true
+     }
+    ]
+   },
+   {
+    "key": "eligibility",
+    "title": "Eligibility",
+    "fields": [
+     {
+      "key": "occupancyType",
+      "label": "Primary occupancy across the schedule",
+      "type": "select",
+      "required": true,
+      "options": [
+       "Tenant occupied",
+       "Owner occupied",
+       "Vacant",
+       "Under renovation",
+       "Mixed"
+      ]
+     },
+     {
+      "key": "anyVacant",
+      "label": "Any dwelling currently vacant?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "vacantDays",
+      "label": "Longest period any dwelling has been vacant (days)",
+      "type": "number",
+      "required": true,
+      "showIf": "anyVacant = yes"
+     },
+     {
+      "key": "anyRenovation",
+      "label": "Any dwelling under renovation?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "renovationScope",
+      "label": "Scope of work and expected completion",
+      "type": "textarea",
+      "required": true,
+      "showIf": "anyRenovation = yes"
+     },
+     {
+      "key": "shortTermRental",
+      "label": "Any dwelling rented short-term (under 30 days)?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "studentRental",
+      "label": "Any dwelling rented to students?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "sectionEight",
+      "label": "Any dwelling under a Section 8 / housing-authority lease?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "pool",
+      "label": "Any pool on a scheduled dwelling?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "poolFenced",
+      "label": "Is the pool fenced with a self-latching gate?",
+      "type": "yesno",
+      "required": true,
+      "showIf": "pool = yes"
+     },
+     {
+      "key": "trampoline",
+      "label": "Any trampoline on a scheduled dwelling?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "animals",
+      "label": "Any animals kept on a scheduled dwelling?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "animalDescription",
+      "label": "Breed and bite history",
+      "type": "textarea",
+      "required": true,
+      "showIf": "animals = yes"
+     },
+     {
+      "key": "priorLosses",
+      "label": "Any losses in the last 5 years?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "lossCount",
+      "label": "Number of losses",
+      "type": "number",
+      "required": true,
+      "showIf": "priorLosses = yes"
+     },
+     {
+      "key": "lossesIncurred",
+      "label": "Total incurred (paid + reserves)",
+      "type": "currency",
+      "required": true,
+      "showIf": "priorLosses = yes"
+     },
+     {
+      "key": "lossDescription",
+      "label": "Description of each loss (date, cause, amount, open or closed)",
+      "type": "textarea",
+      "required": true,
+      "showIf": "priorLosses = yes"
+     },
+     {
+      "key": "coverageLapse",
+      "label": "Any lapse in coverage in the last 3 years?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "lapseExplanation",
+      "label": "Explain the lapse",
+      "type": "textarea",
+      "required": true,
+      "showIf": "coverageLapse = yes"
+     }
+    ]
+   },
+   {
+    "key": "dwellingDetails",
+    "title": "Dwelling Details",
+    "fields": [
+     {
+      "key": "dwellingAddress",
+      "label": "Dwelling address (street, unit, city, state, ZIP)",
+      "type": "address",
+      "required": true,
+      "group": "basicInfo"
+     },
+     {
+      "key": "unitCount",
+      "label": "Number of units",
+      "type": "number",
+      "required": true,
+      "group": "basicInfo"
+     },
+     {
+      "key": "occupancy",
+      "label": "Occupancy",
+      "type": "select",
+      "required": true,
+      "options": [
+       "Tenant occupied",
+       "Owner occupied",
+       "Vacant",
+       "Under renovation"
+      ],
+      "group": "basicInfo"
+     },
+     {
+      "key": "monthlyRent",
+      "label": "Monthly rent",
+      "type": "currency",
+      "required": false,
+      "group": "basicInfo"
+     },
+     {
+      "key": "purchaseDate",
+      "label": "Date purchased",
+      "type": "date",
+      "required": false,
+      "group": "basicInfo"
+     },
+     {
+      "key": "purchasePrice",
+      "label": "Purchase price",
+      "type": "currency",
+      "required": false,
+      "group": "basicInfo"
+     },
+     {
+      "key": "yearBuilt",
+      "label": "Year built",
+      "type": "number",
+      "required": true,
+      "group": "construction"
+     },
+     {
+      "key": "constructionType",
+      "label": "Construction type",
+      "type": "select",
+      "required": true,
+      "options": [
+       "Frame",
+       "Joisted masonry",
+       "Non-combustible",
+       "Masonry non-combustible",
+       "Modified fire resistive",
+       "Fire resistive"
+      ],
+      "group": "construction"
+     },
+     {
+      "key": "stories",
+      "label": "Number of stories",
+      "type": "number",
+      "required": true,
+      "group": "construction"
+     },
+     {
+      "key": "squareFeet",
+      "label": "Square feet",
+      "type": "number",
+      "required": true,
+      "group": "construction"
+     },
+     {
+      "key": "foundationType",
+      "label": "Foundation",
+      "type": "select",
+      "required": false,
+      "options": [
+       "Slab",
+       "Pier and beam",
+       "Basement",
+       "Crawl space"
+      ],
+      "group": "construction"
+     },
+     {
+      "key": "protectionClass",
+      "label": "Protection class",
+      "type": "select",
+      "required": true,
+      "options": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "5",
+       "6",
+       "7",
+       "8",
+       "8B",
+       "9",
+       "10"
+      ],
+      "group": "protection"
+     },
+     {
+      "key": "hydrantDistance",
+      "label": "Distance to nearest hydrant",
+      "type": "select",
+      "required": true,
+      "options": [
+       "Under 500 ft",
+       "500\u20131,000 ft",
+       "Over 1,000 ft"
+      ],
+      "group": "protection"
+     },
+     {
+      "key": "fireStationDistance",
+      "label": "Distance to responding fire station",
+      "type": "select",
+      "required": true,
+      "options": [
+       "Under 1 mile",
+       "1\u20135 miles",
+       "5\u201310 miles",
+       "Over 10 miles"
+      ],
+      "group": "protection"
+     },
+     {
+      "key": "roofYear",
+      "label": "Year roof last replaced",
+      "type": "number",
+      "required": true,
+      "group": "updates"
+     },
+     {
+      "key": "roofMaterial",
+      "label": "Roof material",
+      "type": "select",
+      "required": true,
+      "options": [
+       "Architectural shingle",
+       "3-tab shingle",
+       "Metal",
+       "Tile",
+       "Built-up / modified bitumen",
+       "TPO / single ply",
+       "Wood shake",
+       "Other"
+      ],
+      "group": "updates"
+     },
+     {
+      "key": "wiringYear",
+      "label": "Year wiring last updated",
+      "type": "number",
+      "required": false,
+      "group": "updates"
+     },
+     {
+      "key": "plumbingYear",
+      "label": "Year plumbing last updated",
+      "type": "number",
+      "required": false,
+      "group": "updates"
+     },
+     {
+      "key": "heatingYear",
+      "label": "Year heating system last updated",
+      "type": "number",
+      "required": false,
+      "group": "updates"
+     },
+     {
+      "key": "dwellingLimit",
+      "label": "Coverage A \u2014 dwelling",
+      "type": "currency",
+      "required": true,
+      "group": "limits"
+     },
+     {
+      "key": "otherStructures",
+      "label": "Coverage B \u2014 other structures",
+      "type": "currency",
+      "required": false,
+      "group": "limits"
+     },
+     {
+      "key": "personalProperty",
+      "label": "Coverage C \u2014 personal property",
+      "type": "currency",
+      "required": false,
+      "group": "limits"
+     },
+     {
+      "key": "fairRentalValue",
+      "label": "Coverage D \u2014 fair rental value",
+      "type": "currency",
+      "required": false,
+      "group": "limits"
+     }
+    ],
+    "repeatable": true
+   },
+   {
+    "key": "coverageDetails",
+    "title": "Coverage Details",
+    "fields": [
+     {
+      "key": "policyPeriod",
+      "label": "Requested policy period (effective + expiration)",
+      "type": "date",
+      "required": true
+     },
+     {
+      "key": "policyForm",
+      "label": "Policy form",
+      "type": "select",
+      "required": true,
+      "options": [
+       "DP-1 (basic)",
+       "DP-2 (broad)",
+       "DP-3 (special)"
+      ]
+     },
+     {
+      "key": "valuation",
+      "label": "Valuation basis",
+      "type": "select",
+      "required": true,
+      "options": [
+       "Replacement cost",
+       "Actual cash value",
+       "Functional replacement cost"
+      ]
+     },
+     {
+      "key": "deductible",
+      "label": "All-other-perils deductible",
+      "type": "select",
+      "required": true,
+      "options": [
+       "$500",
+       "$1,000",
+       "$2,500",
+       "$5,000",
+       "$10,000"
+      ]
+     },
+     {
+      "key": "windHailDeductible",
+      "label": "Wind / hail deductible",
+      "type": "select",
+      "required": true,
+      "options": [
+       "Same as AOP",
+       "1%",
+       "2%",
+       "3%",
+       "5%",
+       "Excluded"
+      ]
+     },
+     {
+      "key": "liabilityLimit",
+      "label": "Premises liability limit",
+      "type": "select",
+      "required": false,
+      "options": [
+       "Not requested",
+       "$100,000",
+       "$300,000",
+       "$500,000",
+       "$1,000,000"
+      ]
+     },
+     {
+      "key": "medicalPayments",
+      "label": "Medical payments",
+      "type": "select",
+      "required": false,
+      "options": [
+       "None",
+       "$1,000",
+       "$5,000"
+      ]
+     },
+     {
+      "key": "ordinanceOrLaw",
+      "label": "Ordinance or law coverage?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "waterBackup",
+      "label": "Water backup of sewers and drains?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "lossOfRents",
+      "label": "Loss of rents?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "targetPremium",
+      "label": "Expiring or target premium",
+      "type": "currency",
+      "required": false,
+      "helper": "Optional. Leave blank if there's no target premium."
+     },
+     {
+      "key": "endorsements",
+      "label": "Endorsements requested",
+      "type": "multiselect",
+      "required": false,
+      "options": [
+       "Mortgagee / loss payee",
+       "Additional insured \u2014 lender",
+       "Vacancy permit",
+       "Builders risk conversion",
+       "Ordinance or law",
+       "Water backup"
+      ],
+      "helper": "Extra premium may apply; can be added before or after binding"
+     },
+     {
+      "key": "additionalInfo",
+      "label": "Additional information",
+      "type": "textarea",
+      "required": false
+     }
+    ]
+   }
+  ],
+  "sourceSubmissionFound": true,
+  "sourceStatus": "authored",
+  "notes": "Authored from the ACORD application and ISO coverage form for this line. Pathpoint does not offer this product, so there was no builder to capture. Underwriting review required before first use."
+ },
+ {
+  "product": "Workers Compensation",
+  "baseLines": [
+   "WC"
+  ],
+  "segment": "Workers Compensation (any industry)",
+  "sections": [
+   {
+    "key": "generalInformation",
+    "title": "General Information",
+    "fields": [
+     {
+      "key": "namedInsured",
+      "label": "Named insured (name on policy)",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "dba",
+      "label": "DBA",
+      "type": "text",
+      "required": false
+     },
+     {
+      "key": "entityType",
+      "label": "Entity type",
+      "type": "select",
+      "required": true,
+      "options": [
+       "LLC",
+       "CO",
+       "CP",
+       "IN",
+       "IS",
+       "JV",
+       "LP",
+       "MS",
+       "PT",
+       "TE",
+       "ASLURO",
+       "Other"
+      ]
+     },
+     {
+      "key": "mailingAddress",
+      "label": "Mailing address (street, unit, city, state, ZIP)",
+      "type": "address",
+      "required": true
+     },
+     {
+      "key": "fein",
+      "label": "FEIN",
+      "type": "text",
+      "required": false
+     },
+     {
+      "key": "yearsInBusiness",
+      "label": "Years in business",
+      "type": "number",
+      "required": true
+     },
+     {
+      "key": "website",
+      "label": "Website",
+      "type": "text",
+      "required": false
+     },
+     {
+      "key": "contactName",
+      "label": "Contact name",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "contactEmail",
+      "label": "Contact email",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "contactPhone",
+      "label": "Contact phone",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "statesOfOperation",
+      "label": "States where employees work",
+      "type": "multiselect",
+      "required": true,
+      "options": [
+       "TX",
+       "LA",
+       "OK",
+       "NM",
+       "AR",
+       "Other"
+      ],
+      "openOptions": true
+     },
+     {
+      "key": "totalEmployees",
+      "label": "Total employees",
+      "type": "number",
+      "required": true
+     },
+     {
+      "key": "operationsDescription",
+      "label": "Description of operations",
+      "type": "textarea",
+      "required": true
+     }
+    ]
+   },
+   {
+    "key": "eligibility",
+    "title": "Eligibility",
+    "fields": [
+     {
+      "key": "ownerOfficerStatus",
+      "label": "Owners and officers",
+      "type": "select",
+      "required": true,
+      "options": [
+       "All included",
+       "All excluded",
+       "Mixed \u2014 see notes"
+      ]
+     },
+     {
+      "key": "ownerOfficerNotes",
+      "label": "Which owners or officers are included or excluded, and why",
+      "type": "textarea",
+      "required": true,
+      "showIf": "ownerOfficerStatus = Mixed \u2014 see notes"
+     },
+     {
+      "key": "peoOrLeasing",
+      "label": "Any employee leasing, PEO or staffing arrangement?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "peoDescription",
+      "label": "Name the arrangement and which employees it covers",
+      "type": "textarea",
+      "required": true,
+      "showIf": "peoOrLeasing = yes"
+     },
+     {
+      "key": "subcontractorsUsed",
+      "label": "Are subcontractors used?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "certificatesObtained",
+      "label": "Are certificates of insurance obtained from every sub?",
+      "type": "yesno",
+      "required": true,
+      "showIf": "subcontractorsUsed = yes"
+     },
+     {
+      "key": "subcontractorCosts",
+      "label": "Annual subcontractor costs",
+      "type": "currency",
+      "required": false,
+      "showIf": "subcontractorsUsed = yes"
+     },
+     {
+      "key": "workAboveFifteenFeet",
+      "label": "Any work performed above 15 feet?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "workBelowGround",
+      "label": "Any work performed below ground level?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "travelOutOfState",
+      "label": "Do employees travel out of state for work?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "safetyProgram",
+      "label": "Is there a written safety program?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "drugFreeWorkplace",
+      "label": "Is there a drug-free workplace program?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "returnToWork",
+      "label": "Is there a return-to-work / light-duty program?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "priorCoverage",
+      "label": "Was workers compensation in force for the last 12 months?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "priorCarrier",
+      "label": "Prior carrier and policy number",
+      "type": "textarea",
+      "required": false,
+      "showIf": "priorCoverage = yes"
+     }
+    ]
+   },
+   {
+    "key": "locationsAndPayroll",
+    "title": "Locations & Payroll",
+    "fields": [
+     {
+      "key": "locationAddress",
+      "label": "Location address (street, unit, city, state, ZIP)",
+      "type": "address",
+      "required": true,
+      "group": "location"
+     },
+     {
+      "key": "state",
+      "label": "State",
+      "type": "select",
+      "required": true,
+      "options": [
+       "TX",
+       "LA",
+       "OK",
+       "NM",
+       "AR",
+       "Other"
+      ],
+      "openOptions": true,
+      "group": "location"
+     },
+     {
+      "key": "classCode",
+      "label": "Governing class code",
+      "type": "classCode",
+      "required": true,
+      "group": "classification"
+     },
+     {
+      "key": "classDescription",
+      "label": "Class description",
+      "type": "text",
+      "required": true,
+      "group": "classification"
+     },
+     {
+      "key": "employeesFullTime",
+      "label": "Full-time employees in this class",
+      "type": "number",
+      "required": true,
+      "group": "classification"
+     },
+     {
+      "key": "employeesPartTime",
+      "label": "Part-time employees in this class",
+      "type": "number",
+      "required": false,
+      "group": "classification"
+     },
+     {
+      "key": "annualPayroll",
+      "label": "Annual payroll for this class",
+      "type": "currency",
+      "required": true,
+      "group": "classification"
+     },
+     {
+      "key": "includesOwnerPayroll",
+      "label": "Does this payroll include owner or officer wages?",
+      "type": "yesno",
+      "required": false,
+      "group": "classification"
+     }
+    ],
+    "repeatable": true
+   },
+   {
+    "key": "experienceAndLossHistory",
+    "title": "Experience & Loss History",
+    "fields": [
+     {
+      "key": "riskId",
+      "label": "Risk ID / bureau number",
+      "type": "text",
+      "required": false
+     },
+     {
+      "key": "ratingBureau",
+      "label": "Rating bureau",
+      "type": "select",
+      "required": false,
+      "options": [
+       "NCCI",
+       "Texas (TDI)",
+       "Other state bureau",
+       "Not yet assigned"
+      ]
+     },
+     {
+      "key": "experienceMod",
+      "label": "Experience modification factor",
+      "type": "number",
+      "required": false,
+      "helper": "Enter as a decimal, for example 0.92 or 1.15."
+     },
+     {
+      "key": "modEffectiveDate",
+      "label": "Experience mod effective date",
+      "type": "date",
+      "required": false
+     },
+     {
+      "key": "priorLosses",
+      "label": "Any workers compensation claims in the last 5 years?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "claimCount",
+      "label": "Number of claims",
+      "type": "number",
+      "required": true,
+      "showIf": "priorLosses = yes"
+     },
+     {
+      "key": "totalIncurred",
+      "label": "Total incurred (paid + reserves)",
+      "type": "currency",
+      "required": true,
+      "showIf": "priorLosses = yes"
+     },
+     {
+      "key": "openClaims",
+      "label": "Claims still open",
+      "type": "number",
+      "required": true,
+      "showIf": "priorLosses = yes"
+     },
+     {
+      "key": "largestClaim",
+      "label": "Largest single claim",
+      "type": "currency",
+      "required": true,
+      "showIf": "priorLosses = yes"
+     },
+     {
+      "key": "lossDescription",
+      "label": "Description of each claim (date, injury, amount, status)",
+      "type": "textarea",
+      "required": true,
+      "showIf": "priorLosses = yes"
+     },
+     {
+      "key": "lossRuns",
+      "label": "Loss runs \u2014 last 5 years",
+      "type": "file",
+      "required": false
+     }
+    ]
+   },
+   {
+    "key": "coverageDetails",
+    "title": "Coverage Details",
+    "fields": [
+     {
+      "key": "policyPeriod",
+      "label": "Requested policy period (effective + expiration)",
+      "type": "date",
+      "required": true
+     },
+     {
+      "key": "employersLiabilityEachAccident",
+      "label": "Employers liability \u2014 each accident",
+      "type": "select",
+      "required": true,
+      "options": [
+       "$100,000",
+       "$500,000",
+       "$1,000,000"
+      ]
+     },
+     {
+      "key": "employersLiabilityDiseaseEmployee",
+      "label": "Employers liability \u2014 disease, each employee",
+      "type": "select",
+      "required": true,
+      "options": [
+       "$100,000",
+       "$500,000",
+       "$1,000,000"
+      ]
+     },
+     {
+      "key": "employersLiabilityDiseaseLimit",
+      "label": "Employers liability \u2014 disease, policy limit",
+      "type": "select",
+      "required": true,
+      "options": [
+       "$500,000",
+       "$1,000,000",
+       "$2,000,000"
+      ]
+     },
+     {
+      "key": "uslhCoverage",
+      "label": "USL&H coverage required?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "voluntaryComp",
+      "label": "Voluntary compensation?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "foreignCoverage",
+      "label": "Foreign voluntary coverage?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "waiverOfSubrogation",
+      "label": "Waiver of subrogation required?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "blanketWaiver",
+      "label": "Blanket waiver of subrogation?",
+      "type": "yesno",
+      "required": false,
+      "showIf": "waiverOfSubrogation = yes"
+     },
+     {
+      "key": "targetPremium",
+      "label": "Expiring or target premium",
+      "type": "currency",
+      "required": false,
+      "helper": "Optional. Leave blank if there's no target premium."
+     },
+     {
+      "key": "endorsements",
+      "label": "Endorsements requested",
+      "type": "multiselect",
+      "required": false,
+      "options": [
+       "Blanket waiver of subrogation",
+       "Alternate employer",
+       "Sole proprietor / partner inclusion",
+       "Owner exclusion",
+       "Designated workplace exclusion"
+      ],
+      "helper": "Extra premium may apply; can be added before or after binding"
+     },
+     {
+      "key": "additionalInfo",
+      "label": "Additional information",
+      "type": "textarea",
+      "required": false
+     }
+    ]
+   }
+  ],
+  "sourceSubmissionFound": true,
+  "sourceStatus": "authored",
+  "notes": "Authored from the ACORD application and ISO coverage form for this line. Pathpoint does not offer this product, so there was no builder to capture. Underwriting review required before first use."
+ },
+ {
+  "product": "Commercial Umbrella",
+  "baseLines": [
+   "UMBRELLA",
+   "EXCESS"
+  ],
+  "segment": "Umbrella over package / auto / employers liability",
+  "sections": [
+   {
+    "key": "generalInformation",
+    "title": "General Information",
+    "fields": [
+     {
+      "key": "namedInsured",
+      "label": "Named insured (name on policy)",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "dba",
+      "label": "DBA",
+      "type": "text",
+      "required": false
+     },
+     {
+      "key": "entityType",
+      "label": "Entity type",
+      "type": "select",
+      "required": true,
+      "options": [
+       "LLC",
+       "CO",
+       "CP",
+       "IN",
+       "IS",
+       "JV",
+       "LP",
+       "MS",
+       "PT",
+       "TE",
+       "ASLURO",
+       "Other"
+      ]
+     },
+     {
+      "key": "mailingAddress",
+      "label": "Mailing address (street, unit, city, state, ZIP)",
+      "type": "address",
+      "required": true
+     },
+     {
+      "key": "fein",
+      "label": "FEIN",
+      "type": "text",
+      "required": false
+     },
+     {
+      "key": "yearsInBusiness",
+      "label": "Years in business",
+      "type": "number",
+      "required": true
+     },
+     {
+      "key": "website",
+      "label": "Website",
+      "type": "text",
+      "required": false
+     },
+     {
+      "key": "contactName",
+      "label": "Contact name",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "contactEmail",
+      "label": "Contact email",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "contactPhone",
+      "label": "Contact phone",
+      "type": "text",
+      "required": true
+     },
+     {
+      "key": "operationsDescription",
+      "label": "Description of operations",
+      "type": "textarea",
+      "required": true
+     }
+    ]
+   },
+   {
+    "key": "eligibility",
+    "title": "Eligibility",
+    "fields": [
+     {
+      "key": "priorUmbrella",
+      "label": "Is umbrella or excess coverage currently in force?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "priorCarrier",
+      "label": "Current umbrella carrier",
+      "type": "text",
+      "required": true,
+      "showIf": "priorUmbrella = yes"
+     },
+     {
+      "key": "expiringLimit",
+      "label": "Expiring umbrella limit",
+      "type": "currency",
+      "required": false,
+      "showIf": "priorUmbrella = yes"
+     },
+     {
+      "key": "declinedOrCancelled",
+      "label": "Has any umbrella or excess policy been declined, cancelled or non-renewed?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "declinedExplanation",
+      "label": "Explain",
+      "type": "textarea",
+      "required": true,
+      "showIf": "declinedOrCancelled = yes"
+     },
+     {
+      "key": "vehicleCount",
+      "label": "Number of owned vehicles",
+      "type": "number",
+      "required": true
+     },
+     {
+      "key": "hazardousOperations",
+      "label": "Any blasting, demolition, crane or height work?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "hazardousDescription",
+      "label": "Describe the operation",
+      "type": "textarea",
+      "required": true,
+      "showIf": "hazardousOperations = yes"
+     },
+     {
+      "key": "productsExposure",
+      "label": "Any manufactured or distributed products?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "foreignOperations",
+      "label": "Any operations outside the United States?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "professionalServices",
+      "label": "Any professional or design services rendered?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "lossesOverPrimary",
+      "label": "Any loss in the last 5 years that reached a primary limit?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "lossesOverPrimaryDetail",
+      "label": "Describe the loss and the amount paid",
+      "type": "textarea",
+      "required": true,
+      "showIf": "lossesOverPrimary = yes"
+     },
+     {
+      "key": "priorLosses",
+      "label": "Any losses in the last 5 years?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "lossCount",
+      "label": "Number of losses",
+      "type": "number",
+      "required": true,
+      "showIf": "priorLosses = yes"
+     },
+     {
+      "key": "lossesIncurred",
+      "label": "Total incurred (paid + reserves)",
+      "type": "currency",
+      "required": true,
+      "showIf": "priorLosses = yes"
+     },
+     {
+      "key": "lossDescription",
+      "label": "Description of each loss (date, cause, amount, open or closed)",
+      "type": "textarea",
+      "required": true,
+      "showIf": "priorLosses = yes"
+     },
+     {
+      "key": "coverageLapse",
+      "label": "Any lapse in coverage in the last 3 years?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "lapseExplanation",
+      "label": "Explain the lapse",
+      "type": "textarea",
+      "required": true,
+      "showIf": "coverageLapse = yes"
+     }
+    ]
+   },
+   {
+    "key": "underlyingSchedule",
+    "title": "Underlying Schedule",
+    "fields": [
+     {
+      "key": "underlyingLine",
+      "label": "Underlying line",
+      "type": "select",
+      "required": true,
+      "options": [
+       "General liability",
+       "Commercial auto",
+       "Employers liability",
+       "Liquor liability",
+       "Garagekeepers",
+       "Other"
+      ],
+      "group": "policy"
+     },
+     {
+      "key": "carrier",
+      "label": "Carrier",
+      "type": "text",
+      "required": true,
+      "group": "policy"
+     },
+     {
+      "key": "policyNumber",
+      "label": "Policy number",
+      "type": "text",
+      "required": false,
+      "group": "policy"
+     },
+     {
+      "key": "underlyingPeriod",
+      "label": "Underlying policy period (effective + expiration)",
+      "type": "date",
+      "required": true,
+      "group": "policy",
+      "helper": "Expiration matches the underlying GL policy."
+     },
+     {
+      "key": "eachOccurrenceLimit",
+      "label": "Each occurrence limit",
+      "type": "currency",
+      "required": true,
+      "group": "limits"
+     },
+     {
+      "key": "aggregateLimit",
+      "label": "Aggregate limit",
+      "type": "currency",
+      "required": false,
+      "group": "limits"
+     },
+     {
+      "key": "productsAggregateLimit",
+      "label": "Products / completed operations aggregate",
+      "type": "currency",
+      "required": false,
+      "group": "limits"
+     },
+     {
+      "key": "underlyingPremium",
+      "label": "Underlying annual premium",
+      "type": "currency",
+      "required": false,
+      "group": "limits"
+     }
+    ],
+    "repeatable": true
+   },
+   {
+    "key": "exposures",
+    "title": "Exposures",
+    "fields": [
+     {
+      "key": "annualGrossSales",
+      "label": "Annual gross sales",
+      "type": "currency",
+      "required": true
+     },
+     {
+      "key": "annualPayroll",
+      "label": "Annual payroll",
+      "type": "currency",
+      "required": true
+     },
+     {
+      "key": "employeeCount",
+      "label": "Number of employees",
+      "type": "number",
+      "required": true
+     },
+     {
+      "key": "locationCount",
+      "label": "Number of locations",
+      "type": "number",
+      "required": true
+     },
+     {
+      "key": "subcontractorCosts",
+      "label": "Annual subcontractor costs",
+      "type": "currency",
+      "required": false
+     }
+    ]
+   },
+   {
+    "key": "coverageDetails",
+    "title": "Coverage Details",
+    "fields": [
+     {
+      "key": "policyPeriod",
+      "label": "Requested policy period (effective + expiration)",
+      "type": "date",
+      "required": true
+     },
+     {
+      "key": "umbrellaLimit",
+      "label": "Umbrella limit",
+      "type": "select",
+      "required": true,
+      "options": [
+       "$1,000,000",
+       "$2,000,000",
+       "$3,000,000",
+       "$5,000,000",
+       "$10,000,000"
+      ]
+     },
+     {
+      "key": "selfInsuredRetention",
+      "label": "Self-insured retention",
+      "type": "select",
+      "required": true,
+      "options": [
+       "$0",
+       "$10,000",
+       "$25,000",
+       "$50,000"
+      ]
+     },
+     {
+      "key": "coverageTrigger",
+      "label": "Coverage trigger",
+      "type": "select",
+      "required": true,
+      "options": [
+       "Occurrence",
+       "Claims-made"
+      ]
+     },
+     {
+      "key": "followForm",
+      "label": "Follow-form over all underlying policies?",
+      "type": "yesno",
+      "required": true
+     },
+     {
+      "key": "dropDownCoverage",
+      "label": "Drop-down coverage where underlying aggregate is exhausted?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "terrorism",
+      "label": "Terrorism (TRIA) accepted?",
+      "type": "yesno",
+      "required": false
+     },
+     {
+      "key": "targetPremium",
+      "label": "Expiring or target premium",
+      "type": "currency",
+      "required": false,
+      "helper": "Optional. Leave blank if there's no target premium."
+     },
+     {
+      "key": "endorsements",
+      "label": "Endorsements requested",
+      "type": "multiselect",
+      "required": false,
+      "options": [
+       "Blanket additional insured",
+       "Waiver of subrogation",
+       "Primary and non-contributory",
+       "Per-location aggregate"
+      ],
+      "helper": "Extra premium may apply; can be added before or after binding"
+     },
+     {
+      "key": "additionalInfo",
+      "label": "Additional information",
+      "type": "textarea",
+      "required": false
+     }
+    ]
+   }
+  ],
+  "sourceSubmissionFound": true,
+  "sourceStatus": "authored",
+  "notes": "Authored from the ACORD application and ISO coverage form for this line. Pathpoint does not offer this product, so there was no builder to capture. Underwriting review required before first use."
+ }
+]
