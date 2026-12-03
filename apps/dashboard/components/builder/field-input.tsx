@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Check, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, Loader2, X } from "lucide-react";
 
+import { searchClassCodes } from "@/lib/actions/reference";
 import { cn } from "@/lib/utils";
 import {
   ENTITY_LABELS,
@@ -178,7 +179,16 @@ export function FieldInput({ id, field: f, value, missing, onCommit, splitItems 
 
     case "classCode": {
       const sel = Array.isArray(value) ? (value as string[]) : str ? [str] : [];
-      return <ClassCodePicker id={id} options={f.options ?? []} selected={sel} onChange={onCommit} missing={missing} />;
+      return (
+        <ClassCodePicker
+          id={id}
+          system={classSystem(f)}
+          options={f.options ?? []}
+          selected={sel}
+          onChange={onCommit}
+          missing={missing}
+        />
+      );
     }
 
     case "address": {
@@ -286,24 +296,85 @@ export function FieldInput({ id, field: f, value, missing, onCommit, splitItems 
   }
 }
 
-/** Searchable class-code picker; allows codes outside the sampled list. */
+/**
+ * Which code list a class-code field searches: NAICS fields by key, otherwise
+ * by the width of the sampled codes (5 digits = ISO GL, 4 = ISO CP/CSP).
+ */
+function classSystem(f: BuilderField): string {
+  if (/naics/i.test(f.key)) return "naics";
+  if (/sic/i.test(f.key)) return "sic";
+  if (/ncci|workers?comp|\bwc/i.test(f.key)) return "ncci";
+  const width = (f.options ?? []).map((o) => /^(\d+)/.exec(o)?.[1]?.length ?? 0).find((n) => n > 0);
+  if (width === 6) return "naics";
+  if (width === 4) return "iso_cp";
+  return "iso_gl";
+}
+
+const SYSTEM_LABEL: Record<string, string> = {
+  iso_gl: "ISO GL",
+  iso_cp: "ISO property",
+  naics: "NAICS",
+  sic: "SIC",
+  ncci: "NCCI",
+};
+
+/**
+ * Searchable class-code picker. Suggestions come from the class-code
+ * reference table (falling back to the product's sampled codes); any code can
+ * still be typed and added with Enter.
+ */
 function ClassCodePicker({
   id,
+  system,
   options,
   selected,
   onChange,
   missing,
 }: {
   id: string;
+  system: string;
   options: string[];
   selected: string[];
   onChange: (next: string[]) => void;
   missing: boolean;
 }) {
   const [q, setQ] = useState("");
-  const matches = q.trim()
-    ? options.filter((o) => o.toLowerCase().includes(q.trim().toLowerCase()) && !selected.includes(o)).slice(0, 8)
-    : options.filter((o) => !selected.includes(o)).slice(0, 8);
+  const [remote, setRemote] = useState<{ value: string; premiumBasis: string }[]>([]);
+  const [loading, setLoading] = useState(false);
+  const timer = useRef<number | null>(null);
+  const seq = useRef(0);
+
+  useEffect(() => {
+    if (timer.current) window.clearTimeout(timer.current);
+    const term = q.trim();
+    if (term.length < 2) {
+      setRemote([]);
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    const mine = ++seq.current;
+    timer.current = window.setTimeout(async () => {
+      try {
+        const rows = await searchClassCodes(term, system);
+        if (mine === seq.current) setRemote(rows);
+      } catch {
+        if (mine === seq.current) setRemote([]);
+      } finally {
+        if (mine === seq.current) setLoading(false);
+      }
+    }, 200);
+    return () => {
+      if (timer.current) window.clearTimeout(timer.current);
+    };
+  }, [q, system]);
+
+  const term = q.trim().toLowerCase();
+  const local = (term ? options.filter((o) => o.toLowerCase().includes(term)) : options).filter((o) => !selected.includes(o));
+  const basis = new Map(remote.map((r) => [r.value, r.premiumBasis]));
+  const matches = [...new Set([...(term.length >= 2 ? remote.map((r) => r.value) : []), ...local])]
+    .filter((o) => !selected.includes(o))
+    .slice(0, 10);
   const add = (v: string) => {
     const t = v.trim();
     if (t && !selected.includes(t)) onChange([...selected, t]);
@@ -323,32 +394,43 @@ function ClassCodePicker({
           ))}
         </div>
       )}
-      <input
-        id={id}
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            add(matches[0] ?? q);
-          }
-        }}
-        placeholder="Search class codes, or type a code and press Enter"
-        className={cn(BASE, "h-9", missing && selected.length === 0 ? MISSING : "border-input")}
-      />
-      {matches.length > 0 && (
+      <div className="relative">
+        <input
+          id={id}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              add(matches[0] ?? q);
+            }
+          }}
+          placeholder={`Search ${SYSTEM_LABEL[system] ?? ""} class codes by code or description`}
+          className={cn(BASE, "h-9 pr-8", missing && selected.length === 0 ? MISSING : "border-input")}
+        />
+        {loading && <Loader2 className="text-muted-foreground absolute top-1/2 right-2.5 size-4 -translate-y-1/2 animate-spin" />}
+      </div>
+      {matches.length > 0 ? (
         <div className="flex flex-wrap gap-1.5">
           {matches.map((o) => (
             <button
               key={o}
               type="button"
               onClick={() => add(o)}
+              title={basis.get(o) ? `Premium basis: ${basis.get(o)}` : undefined}
               className="border-input text-muted-foreground hover:bg-accent rounded-[8px] border px-2.5 py-1 text-left text-xs"
             >
               + {o}
             </button>
           ))}
         </div>
+      ) : (
+        term.length >= 2 &&
+        !loading && (
+          <p className="text-muted-foreground text-xs">
+            No {SYSTEM_LABEL[system] ?? ""} codes match. Press Enter to add &ldquo;{q.trim()}&rdquo; as typed.
+          </p>
+        )
       )}
     </div>
   );

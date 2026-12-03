@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 
-import { getMortgageeByName } from "@insureinvestorsv2/lib/src/mortgagees";
 
 import { PageShell } from "@/components/page-shell";
 import { SubmissionHeader } from "@/components/submission-header";
@@ -19,6 +18,7 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs";
 import { getSubmissionByUuid } from "@/lib/actions/submissions";
+import { lookupMortgagee, mortgageesByPayee } from "@/lib/reference/mortgagees";
 import { toLocationEditValues } from "@/lib/submission-locations";
 import { listProposals } from "@/lib/actions/proposals";
 import { loadSubmissionForPdf } from "@/lib/pdf/load";
@@ -64,6 +64,7 @@ export default async function SubmissionDetailPage({
     submission.customer.businessName || submission.namedInsured || "Unnamed";
 
   const locations = toLocationEditValues(submission.locations);
+  const mortgagees = await mortgageesByPayee(locations.map((l) => l.mortgageeName));
 
   const buildingCount = locations.reduce(
     (n, l) => n + l.buildings.length,
@@ -222,7 +223,7 @@ export default async function SubmissionDetailPage({
             submissionUuid={submission.uuid}
             locations={locations.map((loc) => ({
               ...loc,
-              mortgagee: getMortgageeByName(loc.mortgageeName),
+              mortgagee: lookupMortgagee(mortgagees, loc.mortgageeName),
             }))}
           />
         </TabsContent>

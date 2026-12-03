@@ -216,6 +216,8 @@ model Carrier {
   addressCity    String     @default("")
   addressState   String     @default("")
   addressZip     String     @default("")
+  // A.M. Best financial strength rating of the issuing paper ("A", "A-", "NR").
+  amBestRating  String      @default("")
   isActive      Boolean     @default(true)
 
   parentCompanyId Int?
@@ -1289,4 +1291,91 @@ model Claim {
   @@index([customerId])
   @@index([policyId])
   @@index([status])
+}
+
+// =============================================================================
+// Reference data — mortgagees, class codes, lines of business. Loaded from the
+// agency's reference workbooks by apps/dashboard/scripts/load-reference.ts;
+// the data itself is never committed.
+// =============================================================================
+
+model Mortgagee {
+  id           Int       @id @default(autoincrement())
+  /// Normalized name|address|zip. Keeps reloads idempotent.
+  key          String    @unique
+  /// Lender name as it appears on the dec page.
+  name         String
+  /// "ISAOA/ATIMA" or similar language that follows the name.
+  clauseSuffix String    @default("")
+  /// Full payee line (name + clause suffix); what a location stores.
+  payee        String
+  interestType String    @default("Mortgagee")
+  addressLine1 String    @default("")
+  addressLine2 String    @default("")
+  city         String    @default("")
+  state        String    @default("")
+  zipCode      String    @default("")
+  phone        String    @default("")
+  fax          String    @default("")
+  email        String    @default("")
+  notes        String    @default("")
+  /// Which workbook the row came from (the clause list ranks first).
+  source       String    @default("")
+  lastVerified DateTime? @db.Date
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([payee])
+  @@index([name])
+}
+
+enum ClassCodeSystem {
+  iso_gl
+  iso_cp
+  naics
+  sic
+  ncci
+}
+
+model ClassCode {
+  id           Int             @id @default(autoincrement())
+  system       ClassCodeSystem
+  code         String
+  description  String
+  industry     String          @default("")
+  premiumBasis String          @default("")
+  hazardGroup  String          @default("")
+  // Crosswalk to the other code systems, "; "-separated when several.
+  naics        String          @default("")
+  sic          String          @default("")
+  isoGl        String          @default("")
+  isoCp        String          @default("")
+  ncci         String          @default("")
+  source       String          @default("")
+  isActive     Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@unique([system, code, description])
+  @@index([system, code])
+}
+
+/// The agency's line-of-business codes (AMS360 list).
+model LineOfBusiness {
+  code           String   @id
+  description    String
+  /// AMS data-entry group, e.g. "General Liability", "Property".
+  dataEntry      String   @default("")
+  /// Application / ACORD section, e.g. "Commercial General Liability Section 126".
+  application    String   @default("")
+  /// "Commercial Lines", "Personal Lines", "Benefits", ...
+  typeOfBusiness String   @default("")
+  incomeGroup    String   @default("")
+  isPermanent    Boolean  @default(false)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([typeOfBusiness])
 }

@@ -6,6 +6,7 @@ import {
   HelpCircleIcon,
   InboxIcon,
   LayoutDashboardIcon,
+  LibraryIcon,
   MailIcon,
   Settings2Icon,
   UploadIcon,
@@ -35,6 +36,7 @@ const data = {
     { title: "Policies", url: "/policies", icon: <ShieldCheckIcon /> },
     { title: "Customers", url: "/customers", icon: <UsersIcon /> },
     { title: "Carriers", url: "/carriers", icon: <Building2Icon /> },
+    { title: "Reference Data", url: "/reference", icon: <LibraryIcon /> },
   ],
   navSecondary: [
     { title: "Import", url: "/import", icon: <UploadIcon /> },

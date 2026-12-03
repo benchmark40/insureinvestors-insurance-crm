@@ -31,6 +31,8 @@ import {
   updateSubmissionLossHistory,
   updateSubmissionOtherInsurance,
 } from "@/lib/actions/submission-children";
+import { MortgageeLookup } from "@/components/submission/mortgagee-lookup";
+import type { MortgageeSuggestion } from "@/lib/actions/mortgagees";
 import { isAutofillChange } from "@/lib/autofill";
 
 const CONTACT_ROLES = [
@@ -668,18 +670,55 @@ function AdditionalInterestRowEditor({
       }
     });
 
+  // Lenders (mortgagee / loss payee / lienholder) are picked from the
+  // mortgagee reference list, which fills the clause and mailing address.
+  const [name, setName] = useState(row.name);
+  const [version, setVersion] = useState(0);
+  // Values from a picked mortgagee, shown until the saved row comes back.
+  const [picked, setPicked] = useState<Partial<AdditionalInterestRow>>({});
+  const v = { ...row, ...picked };
+  const lender = !row.interestType.trim() || /mortgag|loss pay|lien|lender/i.test(row.interestType);
+  const pickMortgagee = (m: MortgageeSuggestion) => {
+    const patch = {
+      name: m.name,
+      interestType: row.interestType || "Mortgagee",
+      addressLine1: m.address,
+      city: m.city,
+      state: m.state.slice(0, 2),
+      zipCode: m.zipCode,
+      phone: m.phone || row.phone,
+      // Some list rows carry notes in the email column; only take real addresses.
+      email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m.email) ? m.email : row.email,
+    };
+    setName(m.name);
+    setPicked(patch);
+    // Remount the inputs so they show the picked values.
+    setVersion((n) => n + 1);
+    save(patch);
+  };
+
   return (
     <RowCard onDelete={remove} ariaLabel="Delete interest">
-      <div className="grid gap-3 sm:grid-cols-12">
+      <div key={version} className="grid gap-3 sm:grid-cols-12">
         <FieldGroup className="sm:col-span-4" label="Interest type">
           <TextEdit
-            initial={row.interestType}
+            initial={v.interestType}
             onCommit={(v) => save({ interestType: v })}
             placeholder="Mortgagee / Loss Payee / Additional Insured…"
           />
         </FieldGroup>
         <FieldGroup className="sm:col-span-4" label="Name">
-          <TextEdit initial={row.name} onCommit={(v) => save({ name: v })} />
+          {lender ? (
+            <MortgageeLookup
+              value={name}
+              onChange={setName}
+              onPick={pickMortgagee}
+              onCommit={() => name !== row.name && save({ name })}
+              placeholder="Search mortgagees or type a name"
+            />
+          ) : (
+            <TextEdit initial={row.name} onCommit={(v) => save({ name: v })} />
+          )}
         </FieldGroup>
         <FieldGroup className="sm:col-span-4" label="Contact name">
           <TextEdit
@@ -689,33 +728,33 @@ function AdditionalInterestRowEditor({
         </FieldGroup>
         <FieldGroup className="sm:col-span-6" label="Email">
           <TextEdit
-            initial={row.email}
+            initial={v.email}
             type="email"
             onCommit={(v) => save({ email: v })}
           />
         </FieldGroup>
         <FieldGroup className="sm:col-span-6" label="Phone">
-          <TextEdit initial={row.phone} onCommit={(v) => save({ phone: v })} />
+          <TextEdit initial={v.phone} onCommit={(v) => save({ phone: v })} />
         </FieldGroup>
         <FieldGroup className="sm:col-span-6" label="Street">
           <TextEdit
-            initial={row.addressLine1}
+            initial={v.addressLine1}
             onCommit={(v) => save({ addressLine1: v })}
           />
         </FieldGroup>
         <FieldGroup className="sm:col-span-3" label="City">
-          <TextEdit initial={row.city} onCommit={(v) => save({ city: v })} />
+          <TextEdit initial={v.city} onCommit={(v) => save({ city: v })} />
         </FieldGroup>
         <FieldGroup className="sm:col-span-1" label="State">
           <TextEdit
-            initial={row.state}
+            initial={v.state}
             maxLength={2}
             onCommit={(v) => save({ state: v.toUpperCase() })}
           />
         </FieldGroup>
         <FieldGroup className="sm:col-span-2" label="Zip">
           <TextEdit
-            initial={row.zipCode}
+            initial={v.zipCode}
             onCommit={(v) => save({ zipCode: v })}
           />
         </FieldGroup>

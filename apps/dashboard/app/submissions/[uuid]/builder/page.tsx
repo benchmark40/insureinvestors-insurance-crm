@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 
-import { getMortgageeByName } from "@insureinvestorsv2/lib/src/mortgagees";
 
 import { Builder } from "@/components/builder/builder";
 import { ProductPicker } from "@/components/builder/product-picker";
@@ -10,6 +9,7 @@ import { getSubmissionByUuid } from "@/lib/actions/submissions";
 import { getProduct, listProducts } from "@/lib/builder/catalog";
 import { propertyRequirements } from "@/lib/builder/logic";
 import { resolveAnswers } from "@/lib/builder/resolve";
+import { lookupMortgagee, mortgageesByPayee } from "@/lib/reference/mortgagees";
 import { toLocationEditValues } from "@/lib/submission-locations";
 
 export const dynamic = "force-dynamic";
@@ -38,6 +38,7 @@ export default async function BuildSubmissionPage({
   const answers = resolveAnswers(product, submission);
   const hasProperty = product.sections.some((s) => s.key === "propertyDetails");
   const locations = toLocationEditValues(submission.locations);
+  const mortgagees = await mortgageesByPayee(locations.map((l) => l.mortgageeName));
   const propertyProgress = hasProperty
     ? propertyRequirements(
         locations.map((l) => ({
@@ -71,7 +72,7 @@ export default async function BuildSubmissionPage({
           hasProperty ? (
             <PropertiesTab
               submissionUuid={uuid}
-              locations={locations.map((l) => ({ ...l, mortgagee: getMortgageeByName(l.mortgageeName) }))}
+              locations={locations.map((l) => ({ ...l, mortgagee: lookupMortgagee(mortgagees, l.mortgageeName) }))}
             />
           ) : undefined
         }
